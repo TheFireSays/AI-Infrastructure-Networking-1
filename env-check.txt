@@ -1,0 +1,31 @@
+Installed pciutils (lspci).
+Docker isn't up yet; trying it with nftables...
+Downloading SONiC (about 210 MB) from the SONiC build server...
+SONiC image ready: docker-sonic-vs:202511
+Course 1 lab machine check
+
+Operating system
+  Distribution                 OK       Debian GNU/Linux 12 (bookworm)
+  Environment                  INFO     GitHub Codespaces
+
+Required for every lab
+  python3                      OK       3.11.17
+  git                          OK       2.56.0
+
+Needed later in Course 1
+  docker                       OK       26.1.5-1 (daemon reachable)
+  lspci                        OK       for module 1, part 3
+
+Information only (not needed in Course 1)
+  nvidia-smi                   INFO     not found: expected; the labs use sample output
+  siw (SoftiWARP)              INFO     not loaded yet; Course 2's lab 0 loads it
+
+Result: ready for Course 1.
+
+--- extra
+docker daemon 26.1.5-1
+
+ ⣴⡾⠛⠛⠖ ⢠⣶⠟⠛⢷⣦ ⢸⣿⣧  ⣿ ⠘⠛⢻⡟⠛⠛  ⣾⣿⡀  ⣿⡇ ⣿⣿⡄ ⢸⡇ ⣿⡟⠛⠛⠃⢸⣿⠛⠛⣷⡄ [38;2;0;201;255m⣿⡇[0m      [38;2;0;201;255m⣿⡇[0m    
+⢸⣿     ⣿⡇   ⣿⡇⢸⣿⠹⣧⡀⣿   ⢸⡇   ⣸⡏⢹⣧  ⣿⡇ ⣿⡏⢿⣄⢸⡇ ⣿⣧⣤⣤ ⢸⣿⣀⣀⣾⠇ [38;2;0;201;255m⣿⡇⠐⠟⠛⢿⡆[0m [38;2;0;201;255m⣿⡷⠛⢿⣆[0m 
+⠘⣿⣄  ⡀ ⢻⣧⡀ ⣠⣿⠃⢸⣿ ⠘⣷⣿   ⢸⡇  ⢠⣿⠷⠶⢿⡆ ⣿⡇ ⣿⡇ ⢻⣾⡇ ⣿⡇   ⢸⣿⠉⢻⣧⡀ [38;2;0;201;255m⣿⡇⢰⡟⠛⣻⡇[0m [38;2;0;201;255m⣿⡇[0m [38;2;0;201;255m⣸⡿[0m 
+7870:00:00.0 Ethernet controller: Microsoft Corporation Device 00ba
