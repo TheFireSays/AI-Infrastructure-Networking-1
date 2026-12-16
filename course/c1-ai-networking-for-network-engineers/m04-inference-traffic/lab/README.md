@@ -1,6 +1,6 @@
 # Lab 4: Inference traffic on the wire
 
-**Time:** about 1.5 hours, plus 15 minutes for the optional part 5. **Needs:** your AI calculator kit or the [by-hand worksheet](../../m00-start-here/lab/by-hand-worksheet.md) (parts 1, 2, 4 and 5), the worksheet below (part 2), and your lab codespace with the fabric up (parts 3 and 4).
+**Time:** about 1.5 hours, plus 15 minutes for the optional part 5. **Needs:** your AI calculator kit or the [manual worksheet](../../m00-start-here/lab/manual-worksheet.md) (parts 1, 2, 4 and 5), the worksheet below (part 2), and your lab codespace with the fabric up (parts 3 and 4).
 
 There's no code to write. You size the KV cache and a decode step on paper with your kit, then go to the fabric to feel the difference between small and large messages, and time a scaled-down KV-cache transfer through one NIC and through two. The answer key is at the end.
 

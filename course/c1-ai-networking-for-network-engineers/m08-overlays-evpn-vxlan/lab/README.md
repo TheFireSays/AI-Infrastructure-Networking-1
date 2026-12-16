@@ -1,6 +1,6 @@
 # Lab 8: One overlay network on your fabric
 
-**Time:** about 1.5 hours. **Needs:** your lab codespace with the finished fabric (`make up`), and your AI calculator kit or the [by-hand worksheet](../../m00-start-here/lab/by-hand-worksheet.md).
+**Time:** about 1.5 hours. **Needs:** your lab codespace with the finished fabric (`make up`), and your AI calculator kit or the [manual worksheet](../../m00-start-here/lab/manual-worksheet.md).
 
 This lab wraps [Lab 8A, VXLAN and EVPN](../../../../labs/06-vxlan-evpn/README.md) from the fabric. Follow its steps on the switches; this page adds the module's questions and the answer key.
 

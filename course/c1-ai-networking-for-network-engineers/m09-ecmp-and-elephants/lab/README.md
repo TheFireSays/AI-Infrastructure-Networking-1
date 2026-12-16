@@ -1,6 +1,6 @@
 # Lab 9: Elephants, collisions and hot links
 
-**Time:** about 1.5 hours. **Needs:** your lab codespace with the finished fabric (`make up`), and your AI calculator kit or the [by-hand worksheet](../../m00-start-here/lab/by-hand-worksheet.md).
+**Time:** about 1.5 hours. **Needs:** your lab codespace with the finished fabric (`make up`), and your AI calculator kit or the [manual worksheet](../../m00-start-here/lab/manual-worksheet.md).
 
 This lab wraps two labs from the fabric: [Lab 6B, ECMP](../../../../labs/04-ecmp/README.md) and [Lab 9A, Load balancing a training job](../../../../labs/07-load-balancing/README.md). Follow their steps on the switches; this page tells you which parts to do, adds the module's questions and has the answer key.
 

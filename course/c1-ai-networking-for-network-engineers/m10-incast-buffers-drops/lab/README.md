@@ -1,6 +1,6 @@
 # Lab 10: Incast, buffers and drops
 
-**Time:** about 1 hour. **Needs:** your lab codespace with the finished fabric (`make up`), and your AI calculator kit or the [by-hand worksheet](../../m00-start-here/lab/by-hand-worksheet.md).
+**Time:** about 1 hour. **Needs:** your lab codespace with the finished fabric (`make up`), and your AI calculator kit or the [manual worksheet](../../m00-start-here/lab/manual-worksheet.md).
 
 This lab wraps [Lab 10A, Incast and buffers](../../../../labs/08-incast/README.md) from the fabric. Follow its steps; this page adds the module's questions and the answer key.
 

@@ -1,6 +1,6 @@
 # Lab 1: The GPU endpoint, by the numbers
 
-**Time:** about 2 hours. **Needs:** your lab codespace with the fabric up (part 2), and your AI calculator kit or the [by-hand worksheet](../../m00-start-here/lab/by-hand-worksheet.md) (parts 1, 4 and 5). Parts 3 and 4 read saved files, because the lab has no GPUs.
+**Time:** about 2 hours. **Needs:** your lab codespace with the fabric up (part 2), and your AI calculator kit or the [manual worksheet](../../m00-start-here/lab/manual-worksheet.md) (parts 1, 4 and 5). Parts 3 and 4 read saved files, because the lab has no GPUs.
 
 There's no code to write. You ask your kit for the arithmetic and check one number in each part **by hand**. The answer key is at the end.
 

@@ -1,4 +1,4 @@
-# By-hand worksheet: the course's twelve calculations
+# Manual worksheet: the course's twelve calculations
 
 Course 1, Module 0. Use this instead of the AI calculator kit, or beside it to check it.
 

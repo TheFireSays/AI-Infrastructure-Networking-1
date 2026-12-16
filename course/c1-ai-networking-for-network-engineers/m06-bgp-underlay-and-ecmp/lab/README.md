@@ -1,6 +1,6 @@
 # Lab 6: Build the underlay and turn on ECMP
 
-**Time:** about 2.5 hours. **Needs:** your lab codespace, your AI calculator kit or the [by-hand worksheet](../../m00-start-here/lab/by-hand-worksheet.md), and your address and ASN plan from Lab 5, part 7.
+**Time:** about 2.5 hours. **Needs:** your lab codespace, your AI calculator kit or the [manual worksheet](../../m00-start-here/lab/manual-worksheet.md), and your address and ASN plan from Lab 5, part 7.
 
 This lab wraps two labs from the fabric: [Lab 6A, Build the fabric yourself](../../../../labs/01-build-the-fabric/README.md) and part 1 of [Lab 6B, ECMP](../../../../labs/04-ecmp/README.md). Follow their steps on the switches; this page adds the questions for this module and the answer key.
 

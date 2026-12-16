@@ -1,6 +1,6 @@
 # Lab 11: Tails, stragglers and a gray link
 
-**Time:** about 1.5 hours. **Needs:** your lab codespace with the finished fabric (`make up`), and your AI calculator kit or the [by-hand worksheet](../../m00-start-here/lab/by-hand-worksheet.md).
+**Time:** about 1.5 hours. **Needs:** your lab codespace with the finished fabric (`make up`), and your AI calculator kit or the [manual worksheet](../../m00-start-here/lab/manual-worksheet.md).
 
 Part 1 is new. Parts 2 to 6 wrap [Lab 11A, Find and drain a gray link](../../../../labs/09-gray-link/README.md) from the fabric: follow its steps, and answer this page's questions. The answer key is at the end.
 
@@ -27,7 +27,7 @@ docker exec clab-fabric-gpu1 ping -c 1000 -i 0.01 -q 10.10.3.11
 docker exec clab-fabric-gpu1 ping -c 1000 -i 0.01 10.10.3.11 | grep -o 'time=[0-9.]*' | cut -d= -f2 > rtt.txt
 ```
 
-Paste the contents of `rtt.txt` into your AI assistant with the kit, and ask for the mean, p50, p99, p99.9 and max. Without an assistant, open `rtt.txt` in a spreadsheet and use calculation 11 of the by-hand worksheet.
+Paste the contents of `rtt.txt` into your AI assistant with the kit, and ask for the mean, p50, p99, p99.9 and max. Without an assistant, open `rtt.txt` in a spreadsheet and use calculation 11 of the manual worksheet.
 
 1. How many times the p50 is the p99.9? Is the mean closer to the p50 or the p99?
 2. With the kit: if a step has 1,000 flows and each has a 1% chance of hitting the p99, how often does a step see at least one?

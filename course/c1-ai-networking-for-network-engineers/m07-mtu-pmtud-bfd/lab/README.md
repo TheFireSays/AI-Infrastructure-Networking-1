@@ -1,6 +1,6 @@
 # Lab 7: MTU, BFD and a gray link
 
-**Time:** about 2 hours. **Needs:** your lab codespace with the finished fabric (`make up`), and your AI calculator kit or the [by-hand worksheet](../../m00-start-here/lab/by-hand-worksheet.md).
+**Time:** about 2 hours. **Needs:** your lab codespace with the finished fabric (`make up`), and your AI calculator kit or the [manual worksheet](../../m00-start-here/lab/manual-worksheet.md).
 
 This lab wraps two labs from the fabric: [Lab 7A, MTU](../../../../labs/02-mtu/README.md) and [Lab 7B, BFD](../../../../labs/03-bfd/README.md). Follow their steps on the switches; this page adds the module's questions, a gray-link part, and the answer key.
 

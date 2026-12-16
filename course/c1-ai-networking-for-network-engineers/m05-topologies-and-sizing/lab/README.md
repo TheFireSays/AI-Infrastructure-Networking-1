@@ -1,6 +1,6 @@
 # Lab 5: Topologies and sizing
 
-**Time:** about 2 hours. **Needs:** your lab codespace with the fabric up (parts 1 and 5), and your AI calculator kit or the [by-hand worksheet](../../m00-start-here/lab/by-hand-worksheet.md) (parts 2 to 7).
+**Time:** about 2 hours. **Needs:** your lab codespace with the fabric up (parts 1 and 5), and your AI calculator kit or the [manual worksheet](../../m00-start-here/lab/manual-worksheet.md) (parts 2 to 7).
 
 Most of this lab is paper. The lab fabric is two tiers, so three tiers, planes and rails are worked on the worksheet. The two fabric parts show the same ideas on real switches. Do every worksheet answer first with the kit, then check the one number marked **by hand** yourself. The answer key is at the end.
 

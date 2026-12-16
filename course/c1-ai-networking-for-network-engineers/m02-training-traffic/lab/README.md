@@ -1,6 +1,6 @@
 # Lab 2: Training traffic on the wire
 
-**Time:** about 2 hours. **Needs:** your lab codespace with the fabric up (parts 2 and 3), and your AI calculator kit or the [by-hand worksheet](../../m00-start-here/lab/by-hand-worksheet.md) (parts 1, 3 and 4).
+**Time:** about 2 hours. **Needs:** your lab codespace with the fabric up (parts 2 and 3), and your AI calculator kit or the [manual worksheet](../../m00-start-here/lab/manual-worksheet.md) (parts 1, 3 and 4).
 
 The lab fabric has four hosts and no GPUs, but it can send the traffic a GPU job sends. You'll send a data-parallel ring, a pipeline and an all-to-all, fill in a traffic matrix for each, and read the switch counters to see which ports carried them. The kit does the real-sized arithmetic; you check one number in each part **by hand**. The answer key is at the end.
 

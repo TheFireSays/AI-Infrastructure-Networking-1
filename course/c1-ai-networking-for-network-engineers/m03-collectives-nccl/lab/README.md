@@ -1,6 +1,6 @@
 # Lab 3: Collectives on the wire
 
-**Time:** about 2 hours, plus 20 minutes for the optional part 8. **Needs:** your lab codespace with the fabric up (parts 2, 3, 4 and 8), your AI calculator kit or the [by-hand worksheet](../../m00-start-here/lab/by-hand-worksheet.md) (parts 1, 5 and 6), and a browser for the saved NCCL files (parts 6 and 7).
+**Time:** about 2 hours, plus 20 minutes for the optional part 8. **Needs:** your lab codespace with the fabric up (parts 2, 3, 4 and 8), your AI calculator kit or the [manual worksheet](../../m00-start-here/lab/manual-worksheet.md) (parts 1, 5 and 6), and a browser for the saved NCCL files (parts 6 and 7).
 
 There's no code to write. You run a real ring all-reduce between the fabric's four hosts, break one link and watch the whole ring slow down, then read the two kinds of NCCL output a GPU team will hand you when they say "the network is slow". The answer key is at the end.
 

@@ -1,6 +1,6 @@
 # Lab 0: Your lab, your fabric, your kit
 
-Course 1, module 0. **Needs:** a web browser and a free GitHub account. An AI assistant (any coding agent or chat app) is optional: the [by-hand worksheet](by-hand-worksheet.md) covers the same calculations. About 1 hour.
+Course 1, module 0. **Needs:** a web browser and a free GitHub account. An AI assistant (any coding agent or chat app) is optional: the [manual worksheet](manual-worksheet.md) covers the same calculations. About 1 hour.
 
 | Part | Goes with | What you do |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ You'll open the lab that every module uses, start a four-switch SONiC fabric, an
 
 ## Why
 
-Every later lab starts from a fabric that passes `make check`, and every later calculation uses the kit or the by-hand worksheet. Fifteen minutes here saves troubleshooting in every module after.
+Every later lab starts from a fabric that passes `make check`, and every later calculation uses the kit or the manual worksheet. Fifteen minutes here saves troubleshooting in every module after.
 
 ## How
 
@@ -81,7 +81,7 @@ By hand, with a calculator if you like. Show your working.
 
 ### Part 3: Load your kit and check two answers
 
-Give the [calculator kit](ai-net-math/SKILL.md) to your assistant, as in 0.5. **No assistant?** Use the [by-hand worksheet](by-hand-worksheet.md) instead: do its practice questions 1 and 2, check them against its answers, and skip questions 11 to 13 here.
+Give the [calculator kit](ai-net-math/SKILL.md) to your assistant, as in 0.5. **No assistant?** Use the [manual worksheet](manual-worksheet.md) instead: do its practice questions 1 and 2, check them against its answers, and skip questions 11 to 13 here.
 
 - **Coding agent** (Claude Code, Codex CLI, Gemini CLI, Cursor): attach the file or give its link, and paste:
 
@@ -100,7 +100,7 @@ Then:
 ## What you should have at the end
 
 - A codespace where `make check` passes and `make pingmesh` shows 0% loss.
-- The kit loaded in your assistant, giving 20 ms for 1 GB at 400 Gb/s, or the by-hand worksheet open and its first two practice questions right.
+- The kit loaded in your assistant, giving 20 ms for 1 GB at 400 Gb/s, or the manual worksheet open and its first two practice questions right.
 - Every kind of conversion in the worksheet, without looking anything up.
 
 ## Answer key
