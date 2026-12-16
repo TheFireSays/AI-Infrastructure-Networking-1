@@ -1,0 +1,17 @@
+# docker compose up -d --build   (from this folder)
+# The lab folder is mounted at /lab in every node, so results land on your disk.
+x-node: &node
+  build: .
+  image: lab6-mpi
+  cap_add: [NET_ADMIN]          # lets tc netem shape eth0
+  volumes: [ "..:/lab" ]
+  networks: [ fabric ]
+
+services:
+  node1: { <<: *node, hostname: node1 }
+  node2: { <<: *node, hostname: node2 }
+  node3: { <<: *node, hostname: node3 }
+  node4: { <<: *node, hostname: node4 }
+
+networks:
+  fabric: {}

@@ -1,0 +1,74 @@
+# The course fabric: 2 spines, 2 leaves and 4 GPU hosts.
+# Every module adds to this file. Read it top to bottom: kinds, nodes, links.
+#
+#            spine1 (AS 65100)       spine2 (AS 65100)
+#              |          \          /          |
+#              |            \      /            |
+#              |              \  /              |
+#              |              /  \              |
+#            leaf1 (AS 65101)        leaf2 (AS 65102)
+#             /      \                 /      \
+#          gpu1      gpu2            gpu3      gpu4
+#
+# Wiring rule for SONiC: eth1 is the wire behind Ethernet0, eth2 behind
+# Ethernet4, eth3 behind Ethernet8, eth4 behind Ethernet12.
+# Use ethN in this file and EthernetN on the switch.
+
+name: fabric
+
+topology:
+  kinds:
+    sonic-vs:
+      image: docker-sonic-vs:202511
+      binds:
+        - configs:/configs:ro
+    linux:
+      image: ghcr.io/hellt/network-multitool@sha256:a8d96c19e593e227d7b16d320a04256ba00434028f0adb9f7da206bf098c7140
+      binds:
+        - configs:/configs:ro
+
+  nodes:
+    spine1:
+      kind: sonic-vs
+      exec:
+        - bash /configs/spine1.sh
+    spine2:
+      kind: sonic-vs
+      exec:
+        - bash /configs/spine2.sh
+    leaf1:
+      kind: sonic-vs
+      exec:
+        - bash /configs/leaf1.sh
+    leaf2:
+      kind: sonic-vs
+      exec:
+        - bash /configs/leaf2.sh
+    gpu1:
+      kind: linux
+      exec:
+        - sh /configs/gpu1.sh
+    gpu2:
+      kind: linux
+      exec:
+        - sh /configs/gpu2.sh
+    gpu3:
+      kind: linux
+      exec:
+        - sh /configs/gpu3.sh
+    gpu4:
+      kind: linux
+      exec:
+        - sh /configs/gpu4.sh
+
+  links:
+    # Spine to leaf
+    - endpoints: ["spine1:eth1", "leaf1:eth1"]
+    - endpoints: ["spine1:eth2", "leaf2:eth1"]
+    - endpoints: ["spine2:eth1", "leaf1:eth2"]
+    - endpoints: ["spine2:eth2", "leaf2:eth2"]
+    # Leaf to GPU host
+    - endpoints: ["leaf1:eth3", "gpu1:eth1"]
+    - endpoints: ["leaf1:eth4", "gpu2:eth1"]
+    - endpoints: ["leaf2:eth3", "gpu3:eth1"]
+    - endpoints: ["leaf2:eth4", "gpu4:eth1"]

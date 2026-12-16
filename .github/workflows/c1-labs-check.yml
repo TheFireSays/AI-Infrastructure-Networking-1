@@ -1,0 +1,74 @@
+# Builds the fabric and tests Course 1's traffic tools (make links, traffic,
+# allreduce, counters, break, grade) and labs 07 to 10, each in its own job.
+# Results go to one branch per test: ci-results-c1-<test>.
+name: c1-labs-check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "c1-*"]
+    paths:
+      - "scripts/**"
+      - "fabric/**"
+      - "Makefile"
+      - "tests/lib-readme.sh"
+      - "tests/run-c1-tools.sh"
+      - "tests/run-lab07.sh"
+      - "tests/run-lab08.sh"
+      - "tests/run-lab09.sh"
+      - "tests/run-lab10.sh"
+      - "labs/07-*/**"
+      - "labs/08-*/**"
+      - "labs/09-*/**"
+      - "labs/10-*/**"
+      - ".github/workflows/c1-labs-check.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: c1-labs-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [c1-tools, lab07, lab08, lab09, lab10]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install containerlab 0.82.0
+        run: bash -c "$(curl -sL https://get.containerlab.dev)" -- -v 0.82.0
+
+      - name: Load the SONiC image
+        run: bash scripts/get-sonic.sh
+
+      - name: Build the fabric
+        run: |
+          mkdir -p results
+          sudo containerlab deploy -t fabric/fabric.clab.yml 2>&1 | tee results/deploy.txt
+          bash scripts/fabric-check.sh 2>&1 | tee results/fabric-check-before.txt
+
+      - name: Run the test
+        run: |
+          bash tests/run-${{ matrix.test }}.sh > results/${{ matrix.test }}.md 2>&1
+          rc=$?; tail -40 results/${{ matrix.test }}.md; exit $rc
+
+      - name: Save results to the ci-results-c1-${{ matrix.test }} branch
+        if: always()
+        run: |
+          cp -r results /tmp/results
+          git config user.name "lab-check"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ci-results-c1-${{ matrix.test }}
+          git rm -rfq .
+          sudo rm -rf fabric   # containerlab's state (keys, inventories) stays out of the results
+          cp -r /tmp/results/* .
+          echo "Run ${{ github.run_id }} on commit ${{ github.sha }}" > RUN.txt
+          git add -A
+          git commit -qm "${{ matrix.test }} results for ${{ github.sha }}"
+          git push -f origin ci-results-c1-${{ matrix.test }}

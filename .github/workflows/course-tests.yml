@@ -1,0 +1,29 @@
+# Runs every published course lab's own tests (course/*/*/lab/tests) whenever
+# tools/publish-labs.sh in the course repo copies new lab folders here.
+name: course-tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['course/**', 'skills/**', '.github/workflows/course-tests.yml']
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run each lab's tests
+        run: |
+          fails=0; n=0
+          for d in $(find course -path '*/lab/tests' -type d | sed 's#/tests$##' | sort); do
+            n=$((n + 1))
+            if (cd "$d" && python3 -m unittest discover -s tests > /tmp/out.txt 2>&1); then
+              echo "PASS  $d"
+            else
+              echo "FAIL  $d"; tail -20 /tmp/out.txt; fails=$((fails + 1))
+            fi
+          done
+          echo "$n lab test suites, $fails failed"
+          [ "$fails" -eq 0 ]

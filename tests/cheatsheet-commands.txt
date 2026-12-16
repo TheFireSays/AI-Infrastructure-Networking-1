@@ -1,0 +1,93 @@
+# One command per line, run inside leaf1 with bash -c. Lines starting with # are skipped.
+# Identity and health
+show version
+cat /etc/sonic/sonic_version.yml
+show platform summary
+show system-memory
+show uptime
+show feature status
+show services
+supervisorctl status
+show logging | tail -20
+show logging bgpd | tail -10
+counterpoll show
+# Interfaces
+show interfaces status
+show interfaces description
+show interfaces counters
+show interfaces counters errors
+show interfaces counters rif
+show interfaces transceiver presence
+show ip interfaces
+ip -br addr
+show ip interface
+show ipv6 interfaces
+show lldp table
+show lldp neighbors
+show arp
+show ndp
+show mac
+show vlan brief
+show interfaces portchannel
+portstat
+intfstat
+sonic-clear counters
+# Config commands from the cheatsheet, on an unused port
+config interface mtu Ethernet16 9000 && show interfaces status Ethernet16
+config interface mtu Ethernet16 9100
+config interface ip add Ethernet16 192.168.99.1/24 && config interface startup Ethernet16 && show ip interfaces | grep Ethernet16
+config interface ip remove Ethernet16 192.168.99.1/24 && config interface shutdown Ethernet16
+# Running configuration and databases
+show runningconfiguration all | head -40
+show runningconfiguration bgp
+show runningconfiguration interfaces
+show runningconfiguration ports Ethernet0
+sonic-db-cli CONFIG_DB keys 'INTERFACE|*'
+sonic-db-cli CONFIG_DB hgetall 'PORT|Ethernet0'
+sonic-db-cli APPL_DB hgetall 'PORT_TABLE:Ethernet0'
+sonic-db-cli STATE_DB hgetall 'PORT_TABLE|Ethernet0'
+sonic-db-cli APPL_DB keys 'ROUTE_TABLE:10.10.*'
+sonic-db-cli ASIC_DB keys '*ROUTE_ENTRY*' | head
+# Routing
+show ip route
+show ip route 10.10.3.0/24
+show ip bgp summary
+show ip bgp neighbors
+vtysh -c 'show bgp summary'
+vtysh -c 'show bgp ipv4 unicast'
+vtysh -c 'show bgp ipv4 unicast 10.10.3.0/24'
+show ip bgp network 10.10.3.0/24
+show ip bgp neighbors 10.0.1.0 advertised-routes
+show ip bgp neighbors 10.0.1.0 routes
+vtysh -c 'show bgp ipv4 unicast neighbors 10.0.1.0 advertised-routes'
+vtysh -c 'show bgp ipv4 unicast neighbors 10.0.1.0 routes'
+vtysh -c 'show bgp neighbors 10.0.1.0' | grep -E 'BGP state|remote AS|Last reset'
+vtysh -c 'show ip route'
+vtysh -c 'show ip route 10.10.3.0/24'
+vtysh -c 'show running-config'
+vtysh -c 'show interface brief'
+ip route show
+ip route get 10.10.3.11
+# QoS and buffers (configurable on the virtual switch, but there is no real ASIC behind them)
+show queue counters Ethernet0
+show pfc counters
+show pfc asymmetric
+show priority-group watermark headroom
+show buffer_pool
+show buffer information
+show ecn
+show qos interface Ethernet0
+show mmu
+show watermark telemetry interval
+show interfaces pfc asymmetric
+# ACLs
+show acl table
+show acl rule
+# Troubleshooting tools
+ping -c 2 10.0.1.0
+timeout 5 tcpdump -c 3 -ni Ethernet0
+ethtool Ethernet0 | head -8
+sonic-db-cli APPL_DB keys 'ROUTE_TABLE:10.10.3*'
+sonic-db-cli ASIC_DB keys '*ROUTE_ENTRY*' | grep 10.10.3
+which tcpdump traceroute iperf3 ethtool mtr
+show techsupport --help | head -5

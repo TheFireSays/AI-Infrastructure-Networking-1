@@ -1,0 +1,17 @@
+{
+  "name": "AI Infrastructure Networking labs",
+  "image": "ghcr.io/srl-labs/containerlab/devcontainer-dind-slim:0.82.0",
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+  "postCreateCommand": "bash scripts/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "srl-labs.vscode-containerlab"
+      ]
+    }
+  }
+}

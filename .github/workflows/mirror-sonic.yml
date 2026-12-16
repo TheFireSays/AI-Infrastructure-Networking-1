@@ -1,0 +1,37 @@
+# Copies one SONiC build into this account's GitHub packages, so every student
+# gets the same switch image even after the SONiC build server moves on.
+# Run it by hand from the Actions tab. Make the package public before students start.
+name: mirror-sonic
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "SONiC release branch to copy"
+        default: "202511"
+      build_id:
+        description: "SONiC build to copy (the one scripts/get-sonic.sh pins)"
+        default: "1308210"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download and load SONiC
+        run: |
+          curl -fsSL --retry 3 -o sonic.gz "https://sonic-build.azurewebsites.net/api/sonic/artifacts?branchName=${{ inputs.branch }}&platform=vs&buildId=${{ inputs.build_id }}&target=target/docker-sonic-vs.gz"
+          sha256sum sonic.gz
+          docker load -i sonic.gz | tee load.txt
+      - name: Push to GitHub packages
+        run: |
+          owner="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          src="$(awk -F': ' '/Loaded image/{print $2}' load.txt | tail -1)"
+          dst="ghcr.io/$owner/sonic-vs:${{ inputs.branch }}"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "$src" "$dst"
+          docker push "$dst"
+          echo "Pushed $dst"

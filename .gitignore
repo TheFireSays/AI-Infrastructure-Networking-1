@@ -1,0 +1,8 @@
+clab-*/
+.clab-*
+*.bak
+results/
+fabric/configs/lab-mode
+captures/
+__pycache__/
+saved/

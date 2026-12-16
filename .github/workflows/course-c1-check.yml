@@ -1,0 +1,49 @@
+# Runs each Course 1 module's lab from course/ the way a student would, one
+# module per job on a fresh fabric. The full transcript is in each job's log
+# and in its artifact.
+name: course-c1-check
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tests/run-course-c1.sh"
+      - "course/c1-ai-networking-for-network-engineers/**"
+      - ".github/workflows/course-c1-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: course-c1-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  module:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        mod: [m00, m01, m02, m03, m04, m05, m06, m07, m11]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install containerlab 0.82.0
+        run: bash -c "$(curl -sL https://get.containerlab.dev)" -- -v 0.82.0
+
+      - name: Load the SONiC image
+        run: bash scripts/get-sonic.sh
+
+      - name: Run the module's lab
+        run: |
+          mkdir -p results
+          bash tests/run-course-c1.sh ${{ matrix.mod }} > results/${{ matrix.mod }}.md 2>&1
+          echo "=====TRANSCRIPT====="
+          cat results/${{ matrix.mod }}.md
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: course-c1-${{ matrix.mod }}
+          path: results/

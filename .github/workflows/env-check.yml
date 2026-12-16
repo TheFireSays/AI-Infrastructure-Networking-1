@@ -1,0 +1,32 @@
+name: env-check
+# Runs the course's setup check inside the codespace's dev container image, so
+# the course can show real output.
+on:
+  push:
+    paths: ['tests/env/**', '.devcontainer/**', 'scripts/get-sonic.sh', 'scripts/post-create.sh', '.github/workflows/env-check.yml']
+permissions:
+  contents: write
+jobs:
+  env:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the setup check inside the dev container image
+        run: |
+          img=$(python3 -c 'import json; print(json.load(open(".devcontainer/devcontainer.json"))["image"])')
+          docker volume create dind-var >/dev/null
+          docker run --rm --privileged -u root -e CODESPACES=true -v "$PWD:/w" -v dind-var:/var/lib/docker -w /w --entrypoint /usr/local/share/docker-init.sh "$img" \
+            bash -c 'bash scripts/post-create.sh > post-create.txt 2>&1
+                     { bash tests/env/check_setup.sh; echo; echo "--- extra"; docker info --format "docker daemon {{.ServerVersion}}" ; containerlab version 2>&1 | head -4; lspci 2>&1 | head -3; } > env-check.txt 2>&1
+                     if ! docker info >/dev/null 2>&1; then echo "--- dockerd log"; tail -40 /tmp/dockerd.log 2>/dev/null; ls /tmp; fi >> env-check.txt' || true
+          cat post-create.txt env-check.txt
+      - name: Save the output
+        if: always()
+        run: |
+          [ -f env-check.txt ] || exit 0
+          sudo chown "$USER" env-check.txt post-create.txt; cat post-create.txt env-check.txt > /tmp/env-check.txt
+          git config user.name "lab-check bot"; git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan ci-results-env
+          git rm -rqf . 2>/dev/null || true
+          cp /tmp/env-check.txt env-check.txt
+          git add env-check.txt && git commit -qm "env-check output" && git push -f origin ci-results-env

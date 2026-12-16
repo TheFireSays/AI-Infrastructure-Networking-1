@@ -1,0 +1,19 @@
+# Made up for this course. Shaped like the output of `sudo lspci -vvv` on an
+# eight-GPU server, cut down to two of its eight NICs and the lines that matter.
+# On a real server you'd run: sudo lspci -vvv -d 15b3: | grep -E "^[0-9a-f]|LnkCap:|LnkSta:"
+
+1a:00.0 Ethernet controller: Mellanox Technologies MT2910 Family [ConnectX-7]
+	Subsystem: Mellanox Technologies Device 0026
+	NUMA node: 0
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+			ClockPM- Surprise- LLActRep- BwNot- ASPMOptComp+
+		LnkSta:	Speed 32GT/s, Width x16
+			TrErr- Train- SlotClk+ DLActive- BWMgmt- ABWMgmt-
+
+c1:00.0 Ethernet controller: Mellanox Technologies MT2910 Family [ConnectX-7]
+	Subsystem: Mellanox Technologies Device 0026
+	NUMA node: 1
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+			ClockPM- Surprise- LLActRep- BwNot- ASPMOptComp+
+		LnkSta:	Speed 32GT/s, Width x8 (downgraded)
+			TrErr- Train- SlotClk+ DLActive- BWMgmt- ABWMgmt-

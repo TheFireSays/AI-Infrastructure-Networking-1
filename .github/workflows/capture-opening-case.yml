@@ -1,0 +1,34 @@
+# Captures the real fabric output that Course 1's opening case shows students.
+name: capture-opening-case
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tests/capture-opening-case.sh"
+      - ".github/workflows/capture-opening-case.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install containerlab 0.82.0
+        run: bash -c "$(curl -sL https://get.containerlab.dev)" -- -v 0.82.0
+      - name: Load the SONiC image
+        run: bash scripts/get-sonic.sh
+      - name: Capture
+        run: |
+          mkdir -p results
+          bash tests/capture-opening-case.sh > results/opening-case.md 2>&1
+          echo "=====TRANSCRIPT====="
+          cat results/opening-case.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opening-case
+          path: results/opening-case.md

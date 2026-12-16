@@ -1,0 +1,36 @@
+# Rehearses Course 1 module 6 lab Part 3 (MPI and tc netem) in the codespace image.
+# Results: ci-results-c1m06.
+name: c1m06-check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tests/c1m06/**', '.github/workflows/c1m06-check.yml']
+permissions:
+  contents: write
+concurrency:
+  group: c1m06-check
+  cancel-in-progress: true
+jobs:
+  course:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: C1 m06 Part 3, in the dev container
+        run: |
+          img=$(python3 -c 'import json; print(json.load(open(".devcontainer/devcontainer.json"))["image"])')
+          docker volume create dind-var >/dev/null
+          docker run --rm --privileged -u root -e CODESPACES=true -v "$PWD:/w" -v dind-var:/var/lib/docker -w /w --entrypoint /usr/local/share/docker-init.sh "$img" \
+            bash -c 'bash tests/c1m06/run.sh > c1m06.md 2>&1; echo "exit $?" >> c1m06.md'
+          cat c1m06.md
+      - name: Save the output
+        if: always()
+        run: |
+          [ -f c1m06.md ] || exit 0
+          sudo cp c1m06.md /tmp/c1m06.md
+          git config user.name "lab-check bot"; git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan ci-results-c1m06
+          git rm -rqf . 2>/dev/null || true
+          sudo rm -f c1m06.md; cp /tmp/c1m06.md c1m06.md
+          git add c1m06.md && git commit -qm "c1m06-check output" && git push -f origin ci-results-c1m06

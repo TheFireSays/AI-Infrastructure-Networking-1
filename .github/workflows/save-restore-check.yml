@@ -1,0 +1,59 @@
+# Tests make save and make restore on a hand-built fabric, and prints what the
+# SONiC download and the host image resolve to, for pinning them.
+name: save-restore-check
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/save.sh"
+      - "scripts/restore.sh"
+      - "scripts/get-sonic.sh"
+      - "tests/run-save-restore.sh"
+      - "Makefile"
+      - ".github/workflows/save-restore-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  pins:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Where the SONiC download points
+        run: |
+          url="https://sonic-build.azurewebsites.net/api/sonic/artifacts?branchName=202511&platform=vs&target=target/docker-sonic-vs.gz"
+          curl -sS -o /dev/null -D - --max-time 60 "$url" | grep -i '^location' || true
+          curl -fsSL --retry 3 -o sonic.gz "$url"
+          sha256sum sonic.gz
+      - uses: actions/checkout@v4
+      - name: The pinned build downloads and matches
+        run: |
+          eval "$(grep -E '^(BUILD_ID|SHA256|BRANCH)=' scripts/get-sonic.sh)"
+          curl -fsSL --retry 3 -o pinned.gz "https://sonic-build.azurewebsites.net/api/sonic/artifacts?branchName=${BRANCH}&platform=vs&target=target/docker-sonic-vs.gz&buildId=${BUILD_ID}"
+          echo "$SHA256  pinned.gz" | sha256sum -c -
+      - name: Host image digest
+        run: |
+          docker pull -q ghcr.io/hellt/network-multitool
+          docker image inspect ghcr.io/hellt/network-multitool --format '{{json .RepoDigests}}'
+
+  save-restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install containerlab 0.82.0
+        run: bash -c "$(curl -sL https://get.containerlab.dev)" -- -v 0.82.0
+      - name: Build the fabric with blank switches
+        run: make blank
+      - name: Run the test
+        run: |
+          mkdir -p results
+          bash tests/run-save-restore.sh > results/save-restore.md 2>&1
+          rc=$?; cat results/save-restore.md; exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: save-restore
+          path: results/

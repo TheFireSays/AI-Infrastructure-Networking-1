@@ -1,0 +1,306 @@
+# Builds the fabric on a GitHub runner and checks it, so a change to the lab
+# is tested before a student meets it. Results are saved to the ci-results branch.
+name: lab-check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "fabric/**"
+      - "scripts/**"
+      - "tests/**"
+      - "!tests/probe-*"
+      - "!tests/env/**"
+      - "!tests/c1m06/**"
+      - "labs/**"
+      - ".github/workflows/lab-check.yml"
+
+permissions:
+  contents: write
+
+# One run at a time, so two runs never race to push their results.
+concurrency:
+  group: lab-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install containerlab 0.82.0
+        run: bash -c "$(curl -sL https://get.containerlab.dev)" -- -v 0.82.0
+
+      - name: Load the SONiC image
+        run: bash scripts/get-sonic.sh
+
+      - name: Build the fabric
+        run: |
+          mkdir -p results
+          sudo containerlab deploy -t fabric/fabric.clab.yml 2>&1 | tee results/deploy.txt
+
+      - name: Check the fabric
+        run: bash scripts/fabric-check.sh 2>&1 | tee results/fabric-check.txt
+
+      - name: Run the cheatsheet commands
+        if: always()
+        run: bash tests/run-cheatsheet.sh leaf1 > results/cheatsheet-leaf1.md 2>&1
+
+      - name: Run the troubleshooting demos
+        if: always()
+        run: bash tests/run-breaks.sh > results/breaks-leaf1.md 2>&1
+
+      - name: Record resource use
+        if: always()
+        run: |
+          {
+            echo "## docker stats"; docker stats --no-stream
+            echo; echo "## free -m"; free -m
+            echo; echo "## nproc"; nproc
+          } > results/resources.txt 2>&1
+
+      - name: Save results to the ci-results branch
+        if: always()
+        run: |
+          cp -r results /tmp/results
+          git config user.name "lab-check"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ci-results
+          git rm -rfq .
+          sudo rm -rf fabric/clab-fabric   # containerlab's throwaway lab CA and inventory stay out of the results
+          cp -r /tmp/results/* .
+          echo "Run ${{ github.run_id }} on commit ${{ github.sha }}" > RUN.txt
+          git add -A
+          git commit -qm "Lab check results for ${{ github.sha }}"
+          git push -f origin ci-results
+
+  lab01:
+    # Lab 01 starts from blank switches. Builds that way, runs the lab's own
+    # steps from its README, and expects make check to pass at the end.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install containerlab 0.82.0
+        run: bash -c "$(curl -sL https://get.containerlab.dev)" -- -v 0.82.0
+
+      - name: Load the SONiC image
+        run: bash scripts/get-sonic.sh
+
+      - name: Build the fabric with blank switches
+        run: |
+          mkdir -p results
+          echo blank > fabric/configs/lab-mode
+          sudo containerlab deploy -t fabric/fabric.clab.yml 2>&1 | tee results/deploy-blank.txt
+
+      - name: Run lab 01
+        run: bash tests/run-lab01.sh > results/lab01.md 2>&1
+
+      - name: Save results to the ci-results-lab01 branch
+        if: always()
+        run: |
+          cp -r results /tmp/results
+          git config user.name "lab-check"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ci-results-lab01
+          git rm -rfq .
+          sudo rm -rf fabric/clab-fabric   # containerlab's throwaway lab CA and inventory stay out of the results
+          cp -r /tmp/results/* .
+          echo "Run ${{ github.run_id }} on commit ${{ github.sha }}" > RUN.txt
+          git add -A
+          git commit -qm "Lab 01 results for ${{ github.sha }}"
+          git push -f origin ci-results-lab01
+
+  lab02:
+    # Lab 02 (MTU) starts from the finished fabric. Runs every command on the
+    # lab's page and checks the outputs it promises.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install containerlab 0.82.0
+        run: bash -c "$(curl -sL https://get.containerlab.dev)" -- -v 0.82.0
+
+      - name: Load the SONiC image
+        run: bash scripts/get-sonic.sh
+
+      - name: Build the fabric
+        run: |
+          mkdir -p results
+          sudo containerlab deploy -t fabric/fabric.clab.yml 2>&1 | tee results/deploy.txt
+          bash scripts/fabric-check.sh 2>&1 | tee results/fabric-check-before.txt
+
+      - name: Run lab 02
+        run: bash tests/run-lab02.sh > results/lab02.md 2>&1
+
+      - name: Save results to the ci-results-lab02 branch
+        if: always()
+        run: |
+          cp -r results /tmp/results
+          git config user.name "lab-check"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ci-results-lab02
+          git rm -rfq .
+          sudo rm -rf fabric/clab-fabric   # containerlab's throwaway lab CA and inventory stay out of the results
+          cp -r /tmp/results/* .
+          echo "Run ${{ github.run_id }} on commit ${{ github.sha }}" > RUN.txt
+          git add -A
+          git commit -qm "Lab 02 results for ${{ github.sha }}"
+          git push -f origin ci-results-lab02
+
+  lab03:
+    # Lab 03 (BFD) starts from the finished fabric. Runs every command on the
+    # lab's page and checks the outputs it promises.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install containerlab 0.82.0
+        run: bash -c "$(curl -sL https://get.containerlab.dev)" -- -v 0.82.0
+
+      - name: Load the SONiC image
+        run: bash scripts/get-sonic.sh
+
+      - name: Build the fabric
+        run: |
+          mkdir -p results
+          sudo containerlab deploy -t fabric/fabric.clab.yml 2>&1 | tee results/deploy.txt
+          bash scripts/fabric-check.sh 2>&1 | tee results/fabric-check-before.txt
+
+      - name: Run lab 03
+        run: bash tests/run-lab03.sh > results/lab03.md 2>&1
+
+      - name: Save results to the ci-results-lab03 branch
+        if: always()
+        run: |
+          cp -r results /tmp/results
+          git config user.name "lab-check"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ci-results-lab03
+          git rm -rfq .
+          sudo rm -rf fabric/clab-fabric   # containerlab's throwaway lab CA and inventory stay out of the results
+          cp -r /tmp/results/* .
+          echo "Run ${{ github.run_id }} on commit ${{ github.sha }}" > RUN.txt
+          git add -A
+          git commit -qm "Lab 03 results for ${{ github.sha }}"
+          git push -f origin ci-results-lab03
+
+  lab04:
+    # Lab 04 (ECMP) starts from the finished fabric. Runs every command on the
+    # lab's page and checks the outputs it promises.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install containerlab 0.82.0
+        run: bash -c "$(curl -sL https://get.containerlab.dev)" -- -v 0.82.0
+
+      - name: Load the SONiC image
+        run: bash scripts/get-sonic.sh
+
+      - name: Build the fabric
+        run: |
+          mkdir -p results
+          sudo containerlab deploy -t fabric/fabric.clab.yml 2>&1 | tee results/deploy.txt
+          bash scripts/fabric-check.sh 2>&1 | tee results/fabric-check-before.txt
+
+      - name: Run lab 04
+        run: bash tests/run-lab04.sh > results/lab04.md 2>&1
+
+      - name: Save results to the ci-results-lab04 branch
+        if: always()
+        run: |
+          cp -r results /tmp/results
+          git config user.name "lab-check"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ci-results-lab04
+          git rm -rfq .
+          sudo rm -rf fabric/clab-fabric   # containerlab's throwaway lab CA and inventory stay out of the results
+          cp -r /tmp/results/* .
+          echo "Run ${{ github.run_id }} on commit ${{ github.sha }}" > RUN.txt
+          git add -A
+          git commit -qm "Lab 04 results for ${{ github.sha }}"
+          git push -f origin ci-results-lab04
+
+  lab05:
+    # Lab 05 (QoS) starts from the finished fabric. Runs every command on the
+    # lab's page and checks the outputs it promises.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install containerlab 0.82.0
+        run: bash -c "$(curl -sL https://get.containerlab.dev)" -- -v 0.82.0
+
+      - name: Load the SONiC image
+        run: bash scripts/get-sonic.sh
+
+      - name: Build the fabric
+        run: |
+          mkdir -p results
+          sudo containerlab deploy -t fabric/fabric.clab.yml 2>&1 | tee results/deploy.txt
+          bash scripts/fabric-check.sh 2>&1 | tee results/fabric-check-before.txt
+
+      - name: Run lab 05
+        run: bash tests/run-lab05.sh > results/lab05.md 2>&1
+
+      - name: Save results to the ci-results-lab05 branch
+        if: always()
+        run: |
+          cp -r results /tmp/results
+          git config user.name "lab-check"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ci-results-lab05
+          git rm -rfq .
+          sudo rm -rf fabric/clab-fabric   # containerlab's throwaway lab CA and inventory stay out of the results
+          cp -r /tmp/results/* .
+          echo "Run ${{ github.run_id }} on commit ${{ github.sha }}" > RUN.txt
+          git add -A
+          git commit -qm "Lab 05 results for ${{ github.sha }}"
+          git push -f origin ci-results-lab05
+
+  lab06:
+    # Lab 06 (VXLAN EVPN) starts from the finished fabric. Runs every command on the
+    # lab's page and checks the outputs it promises.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install containerlab 0.82.0
+        run: bash -c "$(curl -sL https://get.containerlab.dev)" -- -v 0.82.0
+
+      - name: Load the SONiC image
+        run: bash scripts/get-sonic.sh
+
+      - name: Build the fabric
+        run: |
+          mkdir -p results
+          sudo containerlab deploy -t fabric/fabric.clab.yml 2>&1 | tee results/deploy.txt
+          bash scripts/fabric-check.sh 2>&1 | tee results/fabric-check-before.txt
+
+      - name: Run lab 06
+        run: bash tests/run-lab06.sh > results/lab06.md 2>&1
+
+      - name: Save results to the ci-results-lab06 branch
+        if: always()
+        run: |
+          cp -r results /tmp/results
+          git config user.name "lab-check"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ci-results-lab06
+          git rm -rfq .
+          sudo rm -rf fabric/clab-fabric   # containerlab's throwaway lab CA and inventory stay out of the results
+          cp -r /tmp/results/* .
+          echo "Run ${{ github.run_id }} on commit ${{ github.sha }}" > RUN.txt
+          git add -A
+          git commit -qm "Lab 06 results for ${{ github.sha }}"
+          git push -f origin ci-results-lab06

@@ -1,0 +1,9 @@
+platform,tier,value,unit,quoted_as,source
+H100 SXM,HBM (GPU memory),3.35,TB/s,total,NVIDIA H100 product page (nvidia.com/en-us/data-center/h100)
+H100 SXM,NVLink,900,GB/s,bidirectional,NVIDIA H100 product page: 900 GB/s NVLink per GPU
+H100 SXM,PCIe Gen5 x16,63,GB/s,each_way,Computed: 32 GT/s x 16 lanes x 128/130 / 8
+H100 SXM,NIC,400,Gb/s,each_way,ConnectX-7 400 Gb/s per GPU in HGX H100 systems
+B200,HBM (GPU memory),8,TB/s,total,NVIDIA DGX B200 page: 64 TB/s HBM3e across 8 GPUs
+B200,NVLink,1.8,TB/s,bidirectional,NVIDIA HGX page: 1.8 TB/s NVLink per GPU (fifth generation)
+B200,PCIe Gen5 x16,63,GB/s,each_way,Computed as above; assumes a Gen5 x16 link between GPU and NIC
+B200,NIC,400,Gb/s,each_way,NVIDIA DGX B200 page: 8x ConnectX-7 400 Gb/s
