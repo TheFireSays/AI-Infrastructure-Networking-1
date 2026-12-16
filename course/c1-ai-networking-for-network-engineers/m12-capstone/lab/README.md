@@ -2,7 +2,7 @@
 
 Course 1, module 12. About 5 to 6 hours, in as many sittings as you like. **Needs:** your AI calculator kit or the [by-hand worksheet](../../m00-start-here/lab/by-hand-worksheet.md) for part 1, and your lab codespace for parts 2 to 4.
 
-Read [12.1 The brief](../12.1-the-brief.md) first. Do part 1 before you open the [sample answer](sample-answer.md) or watch 12.2, and score it with the [rubric](rubric.md).
+Read lecture 12.1, The brief, first. Do part 1 before you open the [sample answer](sample-answer.md) or watch 12.2, and score it with the [rubric](rubric.md).
 
 Parts 2 to 4 wrap [Lab 12A, Capstone](../../../../labs/10-capstone/README.md) from the fabric.
 

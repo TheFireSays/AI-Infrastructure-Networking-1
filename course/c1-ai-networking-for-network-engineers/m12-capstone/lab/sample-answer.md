@@ -1,6 +1,6 @@
 # Capstone sample answer, part 1
 
-One worked answer to the [brief](../12.1-the-brief.md). Yours can differ and still score full marks, as long as its numbers are shown and its choices have reasons. Finish your own workbook and score it with the [rubric](rubric.md) before you read on.
+One worked answer to the brief in lecture 12.1. Yours can differ and still score full marks, as long as its numbers are shown and its choices have reasons. Finish your own workbook and score it with the [rubric](rubric.md) before you read on.
 
 ## 1. Sizes by hand
 
