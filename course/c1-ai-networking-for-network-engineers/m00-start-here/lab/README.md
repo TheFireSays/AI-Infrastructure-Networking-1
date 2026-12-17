@@ -47,7 +47,7 @@ make check
 make pingmesh
 ```
 
-`make up` starts two spines, two leaves and four hosts (gpu1 to gpu4). `make check` should say PASS on every line. `make pingmesh` prints a grid with every host pinging every other: every loss cell should be 0%.
+`make up` starts two spines, two leaves and four hosts (gpu1 to gpu4). `make check` should say PASS on every line. `make pingmesh` prints a grid with every host pinging every other, three pings per pair: every cell should say `ok`.
 
 ```
        spine1          spine2
@@ -60,11 +60,13 @@ make pingmesh
 ```
 
 1. How many lines did `make check` print, and how many say PASS?
-2. In the pingmesh grid, which pairs have the lowest round-trip time? Why would they?
+2. Every cell in the pingmesh grid says `ok`. Which pairs' pings cross only one switch, and which cross three? Use the diagram.
 
 Two commands get you out of any mess: `make reset` puts the fabric back as it shipped, and `make down` stops it.
 
-**Stop the codespace** when you finish a session (**Code**, **Codespaces**, the three dots, **Stop codespace**) so idle time doesn't use your free allowance: 120 core-hours a month, 60 hours of lab time on this 2-core machine. Your files survive a stop, but the fabric doesn't. Run `make save` before you stop and `make restore` when you come back, and your switches are as you left them.
+**Stop the codespace** when you finish a session (**Code**, **Codespaces**, the three dots, **Stop codespace**) so idle time doesn't use your free allowance: 120 core-hours a month, 60 hours of lab time on this 2-core machine. Your files survive a stop, but the fabric doesn't. Run `make save` before you stop and `make restore` when you come back, and your switches, link settings (`make links`) and hash setting are as you left them.
+
+A stopped codespace still uses **storage**: the free plan includes 15 GB-month, and a codespace's disk counts for every hour it exists, running or stopped. Check your usage in GitHub's billing settings. When you take a long break from the course, delete the codespace (the Codespaces list, the three dots, **Delete**) and create a new one when you come back; `make up` builds the fabric again in a few minutes. A delete removes your saved switch configs too, so copy any you want to keep first.
 
 ### Part 2: Units worksheet
 
@@ -99,14 +101,14 @@ Then:
 
 ## What you should have at the end
 
-- A codespace where `make check` passes and `make pingmesh` shows 0% loss.
+- A codespace where `make check` passes and `make pingmesh` shows `ok` in every cell.
 - The kit loaded in your assistant, giving 20 ms for 1 GB at 400 Gb/s, or the manual worksheet open and its first two practice questions right.
 - Every kind of conversion in the worksheet, without looking anything up.
 
 ## Answer key
 
 1. One line per check (ports, MTU, sessions and routes on each switch); every one says PASS. The exact count depends on the version of the labs.
-2. gpu1 and gpu2 (and gpu3 and gpu4): they share a leaf, so their pings cross one switch instead of three.
+2. gpu1 and gpu2, and gpu3 and gpu4, share a leaf, so their pings cross one switch. Every other pair crosses three: a leaf, a spine and the other leaf. Module 11 uses this grid with many more pings to find a lossy link.
 3. 400 ÷ 8 = **50 GB/s**.
 4. 900 ÷ 2 = **450 GB/s** each way; 450 ÷ 50 = **9 times**.
 5. 74.5 × 1.074 ≈ **80 GB**. Nothing is missing; GiB is 2³⁰ bytes.

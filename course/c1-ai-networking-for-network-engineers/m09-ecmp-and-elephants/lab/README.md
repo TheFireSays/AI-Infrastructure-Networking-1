@@ -18,7 +18,7 @@ This is the most common "the network is slow" ticket on an AI fabric: nothing is
 
 ### Part 1: Predict
 
-With the kit, before you start:
+With the manual worksheet (calculation 9), before you start:
 
 1. Four flows leave leaf1 on two uplinks, placed at random. What's the chance they split two and two?
 2. Eight flows on eight paths. What's the chance each gets its own path? How often does the busiest path carry three or more?

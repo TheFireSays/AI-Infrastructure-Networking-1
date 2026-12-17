@@ -16,7 +16,7 @@ make traffic PATTERN=incast SIZE=50M
 make counters
 ```
 
-## Lab 10A, Part 2: A switch-sized buffer
+## Lab 10A, Part 2: A small queue
 On codespace shell:
 
 ```bash

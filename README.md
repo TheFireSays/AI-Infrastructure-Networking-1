@@ -68,7 +68,7 @@ The [SONiC cheatsheet](docs/SONIC-CHEATSHEET.md) lists the commands you'll use m
 | `make reset` | Removes the fabric and builds it again, the fix for most problems |
 | `make reset-blank` | Removes the fabric and builds it again with empty switches |
 | `make save` | Saves every switch's configuration to `saved/`, before you stop the codespace |
-| `make restore` | Rebuilds the fabric from `saved/`: the fabric doesn't survive a codespace stop |
+| `make restore` | Rebuilds the fabric from `saved/`, with your `make links` settings and hash setting: the fabric doesn't survive a codespace stop |
 
 ## Traffic and troubleshooting commands
 
@@ -117,7 +117,7 @@ uses a 2-core machine, so that's 60 hours of lab time a month.
 | [05 QoS](labs/05-qos/README.md) | Build a lossless class for RoCE: DSCP classification, PFC on one priority, ECN thresholds and the PFC watchdog, checked all the way down to the ASIC database |
 | [06 VXLAN EVPN (Course 1 Lab 8A)](labs/06-vxlan-evpn/README.md) | Stretch one Layer 2 network across the routed fabric with VXLAN and EVPN, read the encapsulation on the wire, and find where jumbo frames stop when the underlay leaves no room for the 50-byte header |
 | [07 Load balancing (Course 1 Lab 9A)](labs/07-load-balancing/README.md) | Run job-shaped traffic across the fabric, read every port's counters in one table, and measure how the hash spreads flows, what oversubscribed uplinks cost and how ring order changes what crosses the spines |
-| [08 Incast (Course 1 Lab 10A)](labs/08-incast/README.md) | Send three hosts to one at once, find the port where the drops land, shrink the buffer to switch-chip size, and work out how much buffer would have held the burst |
+| [08 Incast (Course 1 Lab 10A)](labs/08-incast/README.md) | Send three hosts to one at once, find the port where the drops land, shrink the queue until it overflows, and work out how much buffer would have held the burst |
 | [09 Gray link (Course 1 Lab 11A)](labs/09-gray-link/README.md) | Find a link that loses a few packets in a hundred while every check passes, from the edge, by path and in the counters, then drain it, repair it and return it to service |
 | [10 Capstone (Course 1 Lab 12A)](labs/10-capstone/README.md) | Build the fabric from blank switches, sign it off with `make grade`, work five trouble tickets, and write a short design note |
 

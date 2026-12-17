@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Rebuilds the fabric from the configuration that make save stored in saved/.
 # Use it after the codespace stopped or after make down. It replaces whatever
-# fabric is running now.
+# fabric is running now. It puts back the switch configs, the ECMP hash setting
+# and the link speeds, loss, delays and queues set with make links.
 # Usage: make restore
 here="$(cd "$(dirname "$0")" && pwd)"
 source "$here/hosts.sh"
@@ -34,8 +35,20 @@ for sw in "${SWITCHES[@]}"; do
     docker exec "$c" vtysh -f /tmp/saved_frr.conf >/dev/null 2>&1
   docker exec "$c" vtysh -c 'write memory' >/dev/null 2>&1
   docker exec "$c" config save -y >/dev/null 2>&1
+  if [ -s "$saved/$sw/hash-policy" ]; then
+    docker exec "$c" sysctl -qw net.ipv4.fib_multipath_hash_policy="$(cat "$saved/$sw/hash-policy")" >/dev/null 2>&1 ||
+      { echo "Couldn't set $sw's ECMP hash setting."; fail=1; }
+  fi
   echo "Restored $sw"
 done
+if [ -s "$saved/links" ]; then
+  while read -r node ifc q; do
+    [ -n "$node" ] || continue
+    docker exec "$LAB-$node" sh -c "tc qdisc replace dev $ifc root netem $q" >/dev/null 2>&1 ||
+      { echo "Couldn't set the link settings on $node $ifc."; fail=1; }
+  done < "$saved/links"
+  echo "Restored the link settings (make links)"
+fi
 cat "$saved/lab-mode" > "$here/../fabric/configs/lab-mode" 2>/dev/null
 if [ "$fail" -ne 0 ]; then
   echo "Some of the fabric didn't restore. Run make up for a working fabric, or rebuild yours by hand."

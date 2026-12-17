@@ -1,6 +1,6 @@
 # Capstone rubric
 
-Part 1 is scored: five criteria, four points each, 20 in all. 14 or more is a pass. Score yourself before you open the sample answer. Parts 2 to 4 are pass or fail: `make grade STRICT=1` passes after each ticket, and each ticket has its two lines of evidence.
+Part 1 is scored: five criteria, four points each, 20 in all. 14 or more is a pass. Score yourself before you open the sample answer. Parts 2 to 4 are pass or fail: `make grade STRICT=1` passes after each ticket, each ticket has its cause and evidence, the all-reduce time after each fix is back near your baseline (run it again if one run is far off), and the design note hands the fabric over with its last grade result and its baseline and final all-reduce times.
 
 | Criterion | 4 | 2 | 0 |
 | --- | --- | --- | --- |

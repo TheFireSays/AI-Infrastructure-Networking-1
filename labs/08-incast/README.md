@@ -12,7 +12,7 @@ their share to gpu3, and the three streams meet at one port: leaf2's
 `Ethernet8`, the port down to gpu3. That port can send at its line rate and no
 faster, so the rest waits in the port's buffer. When the buffer fills, the
 switch drops packets. In this lab you build an incast, find the port where it
-happens in the counters, shrink the buffer to switch-chip size, and watch the
+happens in the counters, shrink the queue until it overflows, and watch the
 drops and the retransmissions they cause.
 
 ## Why
@@ -53,10 +53,11 @@ That port has a queue of 10,000 packets, about 90 MB at 9,000 bytes each. That
 is far more than a real switch gives one port. The queue soaked
 up the burst, so nothing dropped, and every packet waited in line instead.
 
-### Part 2: A switch-sized buffer
+### Part 2: A small queue
 
-Shrink that one port's queue to 100 packets, about 900 KB, which is closer to
-what a shallow-buffer switch chip can give one port under load:
+Shrink that one port's queue to 100 packets, about 900 KB. That's small enough
+to overflow in this incast. It stands in for the share of a switch's buffer
+one port can get under load, but it isn't a model of any real switch's buffer:
 
 <!-- on: codespace shell -->
 ```

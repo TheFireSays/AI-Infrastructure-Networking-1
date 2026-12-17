@@ -17,7 +17,7 @@ Also worth asking the team about: a 4-stage pipeline (pp 4, dp 16, ep 8, FSDP), 
 
 | | Verdict | The number that decided it |
 | --- | --- | --- |
-| A | **Chosen** | Fits (11.7 GB), all-to-all on NVLink, 0.78 s of gradient traffic on the busiest NIC hides behind 4.3 s of backward |
+| A | **Chosen** | Fits (11.7 GB), all-to-all on NVLink, 0.78 s of gradient traffic on the busiest NIC hides behind 4.3 s of backward, apart from the last gradient bucket, a few hundredths of a second |
 | B | Rejected | 115.8 GB of state per GPU; doesn't fit in 80 GB |
 | C | Fallback | Saves 0.42 s on the NIC, but the 2-stage bubble with 16 micro-batches idles the GPUs for about 0.4 s. A wash while the NIC time hides anyway |
 | pp 4 | Rejected | Saves more NIC time (0.17 s), but a 4-stage bubble with 32 micro-batches is 3 ÷ 35 of the step, about 0.6 s of idle GPUs, to save time that was already hidden |
@@ -29,7 +29,7 @@ Also worth asking the team about: a 4-stage pipeline (pp 4, dp 16, ep 8, FSDP), 
 **Stress tests:**
 
 - **One expert with twice the tokens of each other expert:** the hottest GPU receives 1.33 times the average all-to-all; the busiest NVLink goes from 0.15 s to 0.20 s. Inside the server, so the fabric note doesn't change; the team should watch expert balance.
-- **200G NICs:** the busiest NIC takes 1.56 s, still inside the backward pass. A still hides at 100G (3.1 s); only on slower links would C become the better choice.
+- **200G NICs:** the busiest NIC takes 1.56 s, still inside the backward pass. A still mostly hides at 100G (3.1 s), with a little more of the last bucket showing; only on slower links would C become the better choice.
 - **55% MFU:** compute drops to about 4.7 s and backward to about 3.1 s; 0.78 s still hides. No change.
 
 ## 3. Server to server
