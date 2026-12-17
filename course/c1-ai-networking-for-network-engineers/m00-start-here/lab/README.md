@@ -1,12 +1,11 @@
 # Lab 0: Your lab, your fabric, your kit
 
-Course 1, module 0. **Needs:** a web browser and a free GitHub account. An AI assistant (any coding agent or chat app) is optional: the [manual worksheet](manual-worksheet.md) covers the same calculations. About 1 hour.
+Course 1, module 0. **Needs:** a web browser and a free GitHub account. An AI assistant (any coding agent or chat app) is optional: the [manual worksheet](manual-worksheet.md) covers the same calculations. About 45 minutes.
 
 | Part | Goes with | What you do |
 | --- | --- | --- |
 | 1 | 0.3 Open your lab | Open the codespace, start the fabric, check it |
-| 2 | 0.4 The units that trip up network engineers | Eight conversions by hand |
-| 3 | 0.5 Your AI calculator kit | Load the kit, check two of your answers with it |
+| 2 | 0.4 Your AI calculator kit | Load the kit and check its working |
 
 ## What
 
@@ -68,22 +67,9 @@ Two commands get you out of any mess: `make reset` puts the fabric back as it sh
 
 A stopped codespace still uses **storage**: the free plan includes 15 GB-month, and a codespace's disk counts for every hour it exists, running or stopped. Check your usage in GitHub's billing settings. When you take a long break from the course, delete the codespace (the Codespaces list, the three dots, **Delete**) and create a new one when you come back; `make up` builds the fabric again in a few minutes. A delete removes your saved switch configs too, so copy any you want to keep first.
 
-### Part 2: Units worksheet
+### Part 2: Load your kit and check it
 
-By hand, with a calculator if you like. Show your working.
-
-3. A NIC runs at 400 Gb/s. How many GB/s is that?
-4. A datasheet quotes 900 GB/s of NVLink per GPU, both directions added. How many GB/s each way? How many times a 400G NIC, each way?
-5. A tool reports 74.5 GiB. How many GB is 74.5 GiB?
-6. How long does a 1 GB message take on a 400 Gb/s link at full rate?
-7. How long does a 4,096-byte packet take to serialize at 400 Gb/s? At 800 Gb/s?
-8. How long does light take through 30 m of fiber? Does it change at 800 Gb/s?
-9. A 70-billion-parameter model's weights are in bf16 (2 bytes each). How many GB is that? How long to send once over a 400G link?
-10. A switch has 64 ports of 800G. What's its total capacity, one direction, in Tb/s?
-
-### Part 3: Load your kit and check two answers
-
-Give the [calculator kit](ai-net-math/SKILL.md) to your assistant, as in 0.5. **No assistant?** Use the [manual worksheet](manual-worksheet.md) instead: do its practice questions 1 and 2, check them against its answers, and skip questions 11 to 13 here.
+Give the [calculator kit](ai-net-math/SKILL.md) to your assistant, as in 0.4. **No assistant?** Use the [manual worksheet](manual-worksheet.md) instead: do its practice questions 1 and 2, check them against its answers, and skip questions 3 to 5 here.
 
 - **Coding agent** (Claude Code, Codex CLI, Gemini CLI, Cursor): attach the file or give its link, and paste:
 
@@ -95,28 +81,19 @@ Give the [calculator kit](ai-net-math/SKILL.md) to your assistant, as in 0.5. **
 
 Then:
 
-11. Ask "What's the wire time for 1 GB at 400 Gb/s?" Did it show givens, steps and a check? Does it match your answer to question 6?
-12. Ask it question 9 and question 4. Do its answers match yours? If one doesn't, find the step where you or it went wrong.
-13. Ask, in your own words, a question the kit doesn't list (for example "how many 400G links do I need to carry 1.2 TB/s?"). What did it say it was closest to?
+3. Ask "What's the wire time for 1 GB at 400 Gb/s?" Did it show givens, steps and a check?
+4. Ask "How long does 140 GB take to send once over a 400 Gb/s link?" Compare its answer and steps with the answer key.
+5. Ask, in your own words, a question the kit doesn't list (for example "how many 400G links do I need to carry 1.2 TB/s?"). What did it say it was closest to?
 
 ## What you should have at the end
 
 - A codespace where `make check` passes and `make pingmesh` shows `ok` in every cell.
 - The kit loaded in your assistant, giving 20 ms for 1 GB at 400 Gb/s, or the manual worksheet open and its first two practice questions right.
-- Every kind of conversion in the worksheet, without looking anything up.
 
 ## Answer key
 
 1. One line per check (ports, MTU, sessions and routes on each switch); every one says PASS. The exact count depends on the version of the labs.
 2. gpu1 and gpu2, and gpu3 and gpu4, share a leaf, so their pings cross one switch. Every other pair crosses three: a leaf, a spine and the other leaf. Module 11 uses this grid with many more pings to find a lossy link.
-3. 400 ÷ 8 = **50 GB/s**.
-4. 900 ÷ 2 = **450 GB/s** each way; 450 ÷ 50 = **9 times**.
-5. 74.5 × 1.074 ≈ **80 GB**. Nothing is missing; GiB is 2³⁰ bytes.
-6. 1 GB ÷ 50 GB/s = **20 ms**.
-7. 4,096 × 8 ÷ 400 × 10⁹ ≈ **82 ns**; at 800 Gb/s about **41 ns**.
-8. 30 × 5 ns = **150 ns**, the same at any link speed.
-9. 70 × 10⁹ × 2 = **140 GB**; 140 ÷ 50 = **2.8 s**.
-10. 64 × 800 Gb/s = **51.2 Tb/s** each way.
-11. Yes, if the kit loaded: 20 ms, with 400 Gb/s = 50 GB/s as a step.
-12. They should match. The usual slip is in question 4: an answer of 2.25 or 18 means bits and bytes, or one and two directions, got mixed.
-13. Closest is wire time or link sizing: 1.2 TB/s ÷ 50 GB/s = 24 links of 400G.
+3. Yes, if the kit loaded: **20 ms**, with 400 Gb/s = 50 GB/s as a step and a check.
+4. 400 Gb/s is 50 GB/s, so 140 ÷ 50 = **2.8 s**. An answer 8 times too big or too small means it mixed bits and bytes; read its steps to find where.
+5. Closest is wire time or link sizing: 1.2 TB/s ÷ 50 GB/s = 24 links of 400G.

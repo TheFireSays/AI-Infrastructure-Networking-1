@@ -13,7 +13,7 @@ make reset
 make down
 ```
 
-## Part 3: Load your kit
+## Part 2: Load your kit
 
 ```text
 Save this file as ai-net-math/SKILL.md in your user-level skills folder so it works in every project. Tell me the path you used, and tell me whether I need to start a new session for it to load.

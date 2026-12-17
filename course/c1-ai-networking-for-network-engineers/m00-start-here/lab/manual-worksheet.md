@@ -164,7 +164,7 @@ Do these by hand, then check below. If you use the kit too, compare its steps wi
 
 | Lab | Calculations |
 | --- | --- |
-| Lab 0 (units) | 1, 2 |
+| Lab 0 (kit check) | 1 |
 | Lab 1 (GPU endpoint) | 1, 2 |
 | Lab 2 (training traffic) | 3, 4, 5, 12 |
 | Lab 3 (collectives and nccl-tests) | 4, 5, 7 |

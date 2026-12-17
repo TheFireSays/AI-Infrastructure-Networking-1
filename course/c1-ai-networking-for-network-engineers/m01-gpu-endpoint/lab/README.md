@@ -14,6 +14,15 @@ When a GPU job runs slow, the network team is asked first. The answer often star
 
 ## How
 
+### Warm-up: unit traps
+
+By hand, with a calculator if you like. These are the checks you'll run on the kit's answers all course.
+
+- **W1.** A tool reports 74.5 GiB. How many GB is that?
+- **W2.** How long does a 1 GB message take on a 400 Gb/s link at full rate?
+- **W3.** How long does a 4,096-byte packet take to serialize at 400 Gb/s? At 800 Gb/s?
+- **W4.** How long does light take through 30 m of fiber? Does it change at 800 Gb/s?
+
 ### Part 1: Fill the staircase
 
 Open `data/staircase.csv`. Each row is one step of the staircase for an H100 or a B200 server, quoted the way the vendor quotes it.
@@ -117,11 +126,19 @@ Answer:
 ## Check yourself
 
 - Can you put a datasheet number in GB/s one way without looking up the rule?
+- Can you say which part of a packet's delay a faster link doesn't change?
 - Given a host's address, can you find its leaf port without a diagram?
 - Can you spot a misplaced NIC or a narrow PCIe link from saved output?
 - Can you size a model in bytes in your head to within a factor of two?
 
 ## Answer key
+
+**Warm-up.**
+
+- **W1.** 74.5 × 1.074 ≈ **80 GB**. Nothing is missing; a GiB is 2³⁰ bytes.
+- **W2.** 400 ÷ 8 = 50 GB/s, so 1 GB ÷ 50 GB/s = **20 ms**.
+- **W3.** 4,096 × 8 ÷ 400 × 10⁹ ≈ **82 ns**; at 800 Gb/s about **41 ns**.
+- **W4.** 30 × 5 ns = **150 ns**, the same at any link speed.
 
 **Part 1.** H100: HBM 3,350; NVLink 450; PCIe 63; NIC 50. B200: HBM 8,000; NVLink 900; PCIe 63; NIC 50.
 
