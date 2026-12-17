@@ -4,7 +4,7 @@
 
 There's no code to write. You run a real ring all-reduce between the fabric's four hosts, break one link and watch the whole ring slow down, then read the two kinds of NCCL output a GPU team will hand you when they say "the network is slow". The answer key is at the end.
 
-> **What this lab can and can't show.** The ring here is iperf3 flows between four containers, on links slowed with Linux netem in the codespace. It does show the bytes each step sends, the waiting, one slow hop setting the speed of the whole ring, and two flows colliding on an uplink. It isn't evidence of NCCL's own behavior, GPU or NVLink speed, RDMA and GPUDirect, or the busbw a real cluster reaches. For real numbers, use the saved files in Parts 6 and 7 and the published 64-GPU result in section 3.5.
+> **What this lab can and can't show.** The ring here is iperf3 flows between four containers, on links slowed with Linux netem in the codespace. It does show the bytes each step sends, the waiting, one slow hop setting the speed of the whole ring, and two flows colliding on an uplink. It isn't evidence of NCCL's own behavior, GPU or NVLink speed, RDMA and GPUDirect, or the busbw a real cluster reaches. For GPU-scale numbers, use the simulated files in Parts 6 and 7 and the published 64-GPU result in section 3.5.
 
 ## What
 
@@ -120,7 +120,7 @@ An all-to-all of 64 MB per GPU on 16 GPUs with 400G NICs. How many bytes cross t
 
 ### Part 6: Read an nccl-tests table
 
-Open [`data/all_reduce_perf-16.txt`](data/all_reduce_perf-16.txt). It's made-up nccl-tests output for 16 H100s on 16 servers, one GPU and one 400G NIC per server, shaped exactly like the real thing. With one NIC per server, one NIC is the limit to compare with. Read the out-of-place columns.
+Open [`data/all_reduce_perf-16.txt`](data/all_reduce_perf-16.txt). It's simulated nccl-tests output, in the real tool's format but not run on GPUs, for 16 H100s on 16 servers, one GPU and one 400G NIC per server. With one NIC per server, one NIC is the limit to compare with. Read the out-of-place columns.
 
 20. Work out the busbw factor for 16 ranks. Check the 268,435,456-byte row **by hand**: algbw from size and time, then busbw.
 21. What is the peak busbw? What percentage of a 400G NIC is it? If the same 16 GPUs sat in two servers with eight 400G NICs each, what peak would you expect from a healthy fabric?
@@ -132,7 +132,7 @@ Paste a few rows into your kit and ask it to recompute algbw and busbw, as a che
 
 ### Part 7: Annotate three NCCL logs
 
-[`data/nccl-16-healthy.log`](data/nccl-16-healthy.log), [`data/nccl-16-suspect.log`](data/nccl-16-suspect.log) and [`data/nccl-16-socket.log`](data/nccl-16-socket.log) are made-up `NCCL_DEBUG=INFO` start-up logs from one two-server, 16-GPU job with eight GPUs and eight NICs per server, unlike Part 6's table. All three are generated to look like NCCL 2.2x output. Open each one in your browser and use the find box (Ctrl+F, or Cmd+F on a Mac) to count matches.
+[`data/nccl-16-healthy.log`](data/nccl-16-healthy.log), [`data/nccl-16-suspect.log`](data/nccl-16-suspect.log) and [`data/nccl-16-socket.log`](data/nccl-16-socket.log) are simulated `NCCL_DEBUG=INFO` start-up logs from one two-server, 16-GPU job with eight GPUs and eight NICs per server, unlike Part 6's table. All three follow the NCCL 2.2x log format, but none was captured from real GPUs. Open each one in your browser and use the find box (Ctrl+F, or Cmd+F on a Mac) to count matches.
 
 Start with the healthy log:
 

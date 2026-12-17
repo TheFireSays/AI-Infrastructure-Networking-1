@@ -52,27 +52,32 @@ Do Lab 11A parts 4 and 5. Then:
 
 ### Part 5: Drain
 
-Do Lab 11A part 6. Then:
+Before you drain, check that the links that stay up can carry the traffic (calculation 11 of the manual worksheet, or ask the kit). The lab's job is far below link speed, so use a production case:
 
-7. Is the all-reduce back near its baseline? What did you give up?
-8. Why shut the BGP neighbor before the port?
+7. In production, this leaf's two 400G uplinks each carry 180 Gb/s. After the drain, what does the remaining uplink carry, at what utilization, and with how much headroom? Would you drain now, and what would make you stop?
+
+Then do Lab 11A part 6, and answer:
+
+8. Is the all-reduce back near its baseline? What did you give up?
+9. Why shut the BGP neighbor before the port?
 
 ### Part 6: Repair and return to service
 
 Do Lab 11A part 7. Then:
 
-9. What test did you pass before returning the link? Why not just bring the port up?
+10. What test did you pass before returning the link? Why not just bring the port up?
 
 Finish with `make reset`.
 
 ## Answer key
 
-1. On a lightly loaded virtual fabric, typically several times: the p99.9 sits well above the p50, and the max further still. The mean sits close to the p50, above it, because most samples are small and a few large ones pull it up. Your numbers will vary.
+1. On a lightly loaded virtual fabric, typically several times: the p99.9 sits well above the p50, and the max further still. The mean sits close to the p50, above it, because most samples are small and a few large ones pull it up. Your numbers will vary, the p99.9 most of all: from 1,000 samples it rests on about one sample.
 2. 1 − 0.99¹⁰⁰⁰, which is almost 100%. At 1,000 flows, one flow's p99 is every step's typical case.
 3. About twice as slow (the course's run: about 20 s to about 41 s), with thousands of retransmits. `make check` passes; the 3-ping pingmesh is all `ok` or shows one or two misses that look like noise.
 4. A few percent loss on some pairs, none on others. Three pings can't see loss of 3 in 100; 300 can.
 5. Your answer depends on the ticket's link. Traced from both ends, every lossy pair crosses one spine from one leaf (or arrives at one leaf from it) in at least one direction, leaving one link.
 6. The port at one end of that link shows drops. Yes: the path evidence and the counters point at the same link.
-7. Yes, with retransmits back near your baseline: tens, not thousands. You gave up half of that leaf's uplink bandwidth. This job's ring doesn't notice; a job that fills both uplinks would.
-8. Shutting only the port leaves the spine's end up, so the spine keeps its session until the hold timer (3 minutes) and keeps sending into the dead link. Shutting the neighbor makes both ends withdraw at once.
-9. A 300-ping pingmesh with no loss on any pair, then `make grade`. A port that's up can still be lossy; only a loss test shows it's repaired.
+7. 360 Gb/s, 90%, with headroom down from 440 to 40 Gb/s. That's tight: a burst or an incast will queue and may drop. The lossy link is slowing every job that crosses it, so draining is still usually right, but do it at a quieter time if you can, or move traffic off gently first, and watch the remaining uplink. Decide your stop condition before you start, for example drops or a rising p99 on that uplink.
+8. Yes, with retransmits back near your baseline: tens, not thousands. You gave up half of that leaf's uplink bandwidth. This job's ring doesn't notice; a job that fills both uplinks would.
+9. Shutting only the port leaves the spine's end up, so the spine keeps its session until the hold timer (3 minutes) and keeps sending into the dead link. Shutting the neighbor makes both ends withdraw at once.
+10. A 300-ping pingmesh with no loss on any pair, then `make grade`. A port that's up can still be lossy; only a loss test shows it's repaired.

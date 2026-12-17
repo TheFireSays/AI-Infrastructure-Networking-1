@@ -1,4 +1,4 @@
-# Made up for this course. Shaped like the output of `sudo lspci -vvv` on an
+# SIMULATED for this course. Shaped like the output of `sudo lspci -vvv` on an
 # eight-GPU server, cut down to two of its eight NICs and the lines that matter.
 # On a real server you'd run: sudo lspci -vvv -d 15b3: | grep -E "^[0-9a-f]|LnkCap:|LnkSta:"
 
