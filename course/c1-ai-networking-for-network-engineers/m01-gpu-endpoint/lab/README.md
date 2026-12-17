@@ -52,6 +52,8 @@ make up
 make check
 ```
 
+`make check` asks every switch what you'd ask on a real one: ports up at the right MTU, BGP sessions established, two paths to the other leaf's hosts, and a ping from every host. Every line should say PASS.
+
 Find which leaf port each host is on. The lab switches don't run LLDP, so use the ARP table: a host's address shows up on the port it's plugged into.
 
 <!-- on: codespace shell -->

@@ -1,33 +1,33 @@
-# Cheat sheet: Lab 0: Your lab, your fabric, your kit
+# Cheat sheet: Lab 0: Open your lab
 
-Every command this lab uses, in the order you meet them. Run them in the codespace terminal, from the labs repository's top folder. The lab guide has what each result means.
+Every command this lab uses, in the order you meet them. Run the codespace commands in the codespace terminal, from the labs repository's top folder. The lab guide has what each result means.
 
-## Part 1: Open your lab
+## Step 1: Open the codespace
 
 ```bash
 bash course/c1-ai-networking-for-network-engineers/m00-start-here/lab/check_setup.sh
-make up
-make check
-make pingmesh
-make reset
-make down
 ```
 
-## Part 2: Load your kit
-
-```text
-Save this file as ai-net-math/SKILL.md in your user-level skills folder so it works in every project. Tell me the path you used, and tell me whether I need to start a new session for it to load.
-```
-
-```text
-What's the wire time for 1 GB at 400 Gb/s?
-```
-
-## Before you stop the codespace
+## Step 2: Start the fabric
 
 ```bash
+make up
+```
+
+## Step 3: Look at leaf1
+
+```bash
+docker exec -it clab-fabric-leaf1 bash
+show interfaces status
+vtysh -c 'show bgp summary'
+exit
+```
+
+## Stop and come back
+
+```bash
+make reset
+make down
 make save
 make restore
 ```
-
-Run `make save` before you stop, and `make restore` when you come back.

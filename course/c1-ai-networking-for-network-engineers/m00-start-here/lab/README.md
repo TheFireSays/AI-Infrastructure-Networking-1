@@ -1,23 +1,18 @@
-# Lab 0: Your lab, your fabric, your kit
+# Lab 0: Open your lab
 
-Course 1, module 0. **Needs:** a web browser and a free GitHub account. An AI assistant (any coding agent or chat app) is optional: the [manual worksheet](manual-worksheet.md) covers the same calculations. About 45 minutes.
-
-| Part | Goes with | What you do |
-| --- | --- | --- |
-| 1 | 0.3 Open your lab | Open the codespace, start the fabric, check it |
-| 2 | 0.4 Your AI calculator kit | Load the kit and check its working |
+Course 1, module 0. **Needs:** a web browser and a free GitHub account. About 15 minutes. Goes with lecture 0.3.
 
 ## What
 
-You'll open the lab that every module uses, start a four-switch SONiC fabric, and set up the AI calculator that does the course's arithmetic.
+You'll open the lab that every module uses, start a four-switch SONiC fabric, and run two show commands on a switch to see that it works.
 
 ## Why
 
-Every later lab starts from a fabric that passes `make check`, and every later calculation uses the kit or the manual worksheet. Fifteen minutes here saves troubleshooting in every module after.
+Every later lab starts from this fabric. Checking it now means a problem in a later lab is about that lab's topic, not your setup.
 
 ## How
 
-### Part 1: Open your lab
+### Step 1: Open the codespace
 
 Every lab in all three courses runs in GitHub Codespaces: a Linux machine in the cloud that opens in your browser, with everything already installed. Nothing goes on your own computer.
 
@@ -31,22 +26,20 @@ If the link doesn't open, go to the [labs repository](https://github.com/TheFire
 In the terminal at the bottom of the editor, check the machine:
 
 <!-- on: codespace shell -->
-```
+```bash
 bash course/c1-ai-networking-for-network-engineers/m00-start-here/lab/check_setup.sh
 ```
 
 Every line ends in OK, MISSING or INFO, and the last line should say `Result: ready for Course 1.` The script installs nothing and changes nothing. If a line says MISSING, rebuild the codespace (**Ctrl+Shift+P**, then *Codespaces: Rebuild Container*).
 
-Now start the fabric and check it:
+### Step 2: Start the fabric
 
 <!-- on: codespace shell -->
-```
+```bash
 make up
-make check
-make pingmesh
 ```
 
-`make up` starts two spines, two leaves and four hosts (gpu1 to gpu4). `make check` should say PASS on every line. `make pingmesh` prints a grid with every host pinging every other, three pings per pair: every cell should say `ok`.
+`make up` starts two spines, two leaves and four hosts (gpu1 to gpu4), already configured. It takes a couple of minutes the first time.
 
 ```
        spine1          spine2
@@ -58,42 +51,44 @@ make pingmesh
     gpu1   gpu2      gpu3   gpu4
 ```
 
-1. How many lines did `make check` print, and how many say PASS?
-2. Every cell in the pingmesh grid says `ok`. Which pairs' pings cross only one switch, and which cross three? Use the diagram.
+### Step 3: Look at leaf1
+
+Open a shell on leaf1. You can also right-click leaf1 in the containerlab panel and choose **Attach shell**.
+
+<!-- on: codespace shell -->
+```bash
+docker exec -it clab-fabric-leaf1 bash
+```
+
+Check the ports, then BGP:
+
+<!-- on: leaf1 -->
+```bash
+show interfaces status
+vtysh -c 'show bgp summary'
+exit
+```
+
+On leaf1, Ethernet0 goes to spine1, Ethernet4 to spine2, Ethernet8 to gpu1 and Ethernet12 to gpu2. The other ports aren't cabled, so they show down.
+
+1. Do Ethernet0, 4, 8 and 12 show **up** under both Oper and Admin?
+2. In the BGP summary, what's under **State/PfxRcd** for spine1 and spine2?
+
+The lab switches don't run LLDP, so `show lldp neighbors` returns nothing. The port list above is the cabling.
+
+### Stop and come back
 
 Two commands get you out of any mess: `make reset` puts the fabric back as it shipped, and `make down` stops it.
 
-**Stop the codespace** when you finish a session (**Code**, **Codespaces**, the three dots, **Stop codespace**) so idle time doesn't use your free allowance: 120 core-hours a month, 60 hours of lab time on this 2-core machine. Your files survive a stop, but the fabric doesn't. Run `make save` before you stop and `make restore` when you come back, and your switches, link settings (`make links`) and hash setting are as you left them.
+**Stop the codespace** when you finish a session (**Code**, **Codespaces**, the three dots, **Stop codespace**) so idle time doesn't use your free allowance: 120 core-hours a month, 60 hours of lab time on this 2-core machine. Your files survive a stop, but the fabric doesn't. Run `make save` before you stop and `make restore` when you come back, and your switches are as you left them.
 
 A stopped codespace still uses **storage**: the free plan includes 15 GB-month, and a codespace's disk counts for every hour it exists, running or stopped. Check your usage in GitHub's billing settings. When you take a long break from the course, delete the codespace (the Codespaces list, the three dots, **Delete**) and create a new one when you come back; `make up` builds the fabric again in a few minutes. A delete removes your saved switch configs too, so copy any you want to keep first.
 
-### Part 2: Load your kit and check it
-
-Give the [calculator kit](ai-net-math/SKILL.md) to your assistant, as in 0.4. **No assistant?** Use the [manual worksheet](manual-worksheet.md) instead: do its practice questions 1 and 2, check them against its answers, and skip questions 3 to 5 here.
-
-- **Coding agent** (Claude Code, Codex CLI, Gemini CLI, Cursor): attach the file or give its link, and paste:
-
-  ```
-  Save this file as ai-net-math/SKILL.md in your user-level skills folder so it works in every project. Tell me the path you used, and tell me whether I need to start a new session for it to load.
-  ```
-
-- **Chat app:** upload the file into the chat and say "Use this file for the calculations in this chat", or add it on the app's skills page if it has one.
-
-Then:
-
-3. Ask "What's the wire time for 1 GB at 400 Gb/s?" Did it show givens, steps and a check?
-4. Ask "How long does 140 GB take to send once over a 400 Gb/s link?" Compare its answer and steps with the answer key.
-5. Ask, in your own words, a question the kit doesn't list (for example "how many 400G links do I need to carry 1.2 TB/s?"). What did it say it was closest to?
-
 ## What you should have at the end
 
-- A codespace where `make check` passes and `make pingmesh` shows `ok` in every cell.
-- The kit loaded in your assistant, giving 20 ms for 1 GB at 400 Gb/s, or the manual worksheet open and its first two practice questions right.
+A running codespace, and leaf1 showing four ports up and two BGP sessions with routes.
 
 ## Answer key
 
-1. One line per check (ports, MTU, sessions and routes on each switch); every one says PASS. The exact count depends on the version of the labs.
-2. gpu1 and gpu2, and gpu3 and gpu4, share a leaf, so their pings cross one switch. Every other pair crosses three: a leaf, a spine and the other leaf. Module 11 uses this grid with many more pings to find a lossy link.
-3. Yes, if the kit loaded: **20 ms**, with 400 Gb/s = 50 GB/s as a step and a check.
-4. 400 Gb/s is 50 GB/s, so 140 ÷ 50 = **2.8 s**. An answer 8 times too big or too small means it mixed bits and bytes; read its steps to find where.
-5. Closest is wire time or link sizing: 1.2 TB/s ÷ 50 GB/s = 24 links of 400G.
+1. Yes: all four show `up` and `up`. A port that's admin up but oper down means a cabling or far-end problem; here, run `make reset`.
+2. A number, 4 for each spine: the session is up (Established) and 4 prefixes came in. A word there, such as `Active` or `Idle`, means the session is down; run `make reset`.

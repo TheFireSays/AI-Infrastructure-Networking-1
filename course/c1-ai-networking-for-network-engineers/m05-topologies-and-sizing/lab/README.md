@@ -149,11 +149,12 @@ Every GPU has a 400G NIC; the switch is 51.2T. For each size, use the kit to siz
 | 8,192 | | | | | |
 | 32,768 | n/a | | | | |
 
-14. Which published design from section 5.8 is closest to your 32,768-GPU choice?
+14. Which published design from section 5.9 is closest to your 32,768-GPU choice?
+15. In your 8,192-GPU fabric, each GPU's leaf is in another rack within 50 m, and the spines are in another hall about 400 m away. Using section 5.8, pick an optic and connector for the GPU-to-leaf link and for the leaf-to-spine link. How many transceivers does one GPU add at 1:1?
 
 ### Part 7: The address and ASN plan
 
-First the lab fabric. Fill in the plan from memory of section 5.9, then check it against the running switches:
+First the lab fabric. Fill in the plan from memory of section 5.10, then check it against the running switches:
 
 | Switch | AS | Loopback0 | Ethernet0 | Ethernet4 | Ethernet8 | Ethernet12 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -173,10 +174,10 @@ On this SONiC image `show ip interfaces` leaves out Loopback0, so the second com
 
 Then the 512-GPU fabric from part 6 (8 leaves, 4 spines, 64 GPUs per leaf):
 
-15. How many leaf-to-spine links, and what's the smallest block that holds their /31s? Pick the block.
-16. What block holds the 12 loopbacks?
-17. Which ASNs do the spines and the leaves get?
-18. Give each leaf a subnet big enough for 64 GPUs plus its own gateway address. What size is each, and what block holds all eight?
+16. How many leaf-to-spine links, and what's the smallest block that holds their /31s? Pick the block.
+17. What block holds the 12 loopbacks?
+18. Which ASNs do the spines and the leaves get?
+19. Give each leaf a subnet big enough for 64 GPUs plus its own gateway address. What size is each, and what block holds all eight?
 
 Module 6 starts from four blank switches and the lab fabric's plan.
 
@@ -228,7 +229,7 @@ By hand, eight planes: 3 × 131,072 ÷ 512 = 768 per plane, × 8 = 6,144. Switch
 
 **Part 5.** 9: 3:1; about 133 Gb/s. 10: 9:1; about 44 Gb/s. 11: 819.2 Tb/s; about 273.1 Tb/s at 3:1. 12: the cross-leaf flows are slower. In our test runs the same-leaf flows ran at about 95 to 140 Mbit/s and the cross-leaf flows at about 30 to 70, so roughly a third to a half of the speed; the whole pattern took about 12 to 15 s against about 9 s with every link at 200. Your numbers will differ a little from run to run. 13: a cross-leaf flow, into or out of leaf1's rack.
 
-**Part 6.** 512: two tiers, 8 leaves, 4 spines, 12 switches; nothing else is needed. 8,192: two tiers, 128 leaves, 64 spines, 192 switches, full at day one; choose bigger chips, planes or a three-tier design now if the cluster will grow. 32,768: three tiers 1,280 switches and 5 hops; four 100G planes 768 and 3 hops, if the NICs and transport support planes; rail-only 768 and 3 hops, if the servers can change rails over scale-up. Any choice with a stated cost is a good answer. 14: four planes is closest to DeepSeek, OpenAI and Meta's newer design; three tiers with pod-aware placement is closest to Meta's 2024 zones.
+**Part 6.** 512: two tiers, 8 leaves, 4 spines, 12 switches; nothing else is needed. 8,192: two tiers, 128 leaves, 64 spines, 192 switches, full at day one; choose bigger chips, planes or a three-tier design now if the cluster will grow. 32,768: three tiers 1,280 switches and 5 hops; four 100G planes 768 and 3 hops, if the NICs and transport support planes; rail-only 768 and 3 hops, if the servers can change rails over scale-up. Any choice with a stated cost is a good answer. 14: four planes is closest to DeepSeek, OpenAI and Meta's newer design; three tiers with pod-aware placement is closest to Meta's 2024 zones. 15: GPU to leaf at 50 m: SR on multimode (100 m) or DR on single-mode (500 m); DR keeps one fiber type end to end. Leaf to spine at 400 m: DR4 on MPO-12 (500 m), or FR4 on duplex LC (2 km) if the halls are joined by duplex fiber; SR is too short. Four transceivers: one at each end of its own link, and one at each end of the leaf uplink it fills.
 
 **Part 7.** The lab plan:
 
@@ -239,4 +240,4 @@ By hand, eight planes: 3 × 131,072 ÷ 512 = 768 per plane, × 8 = 6,144. Switch
 | leaf1 | 65101 | 10.255.0.11/32 | 10.0.1.1/31 | 10.0.2.1/31 | 10.10.1.1/24 | 10.10.2.1/24 |
 | leaf2 | 65102 | 10.255.0.12/32 | 10.0.1.3/31 | 10.0.2.3/31 | 10.10.3.1/24 | 10.10.4.1/24 |
 
-15: 32 links, 64 addresses: a /26, for example 10.0.0.0/26. 16: a /28 holds 16, for example 10.255.0.0/28. 17: spines 65100; leaves 65101 to 65108. 18: 65 addresses need a /25 per leaf; eight /25s are a /22, for example 10.10.0.0/22. A design with a /31 per GPU NIC is also correct: 512 × 2 = 1,024 addresses, also a /22.
+16: 32 links, 64 addresses: a /26, for example 10.0.0.0/26. 17: a /28 holds 16, for example 10.255.0.0/28. 18: spines 65100; leaves 65101 to 65108. 19: 65 addresses need a /25 per leaf; eight /25s are a /22, for example 10.10.0.0/22. A design with a /31 per GPU NIC is also correct: 512 × 2 = 1,024 addresses, also a /22.
