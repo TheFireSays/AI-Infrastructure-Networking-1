@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Captures the real output used in Course 1's opening case (module 0, 0.0):
+# Captures the real output used in Course 1's slow-job case (module 9, section 9.6):
 # the same two-flow job run on a healthy fabric, then slowed by an ECMP hash
 # collision, then slowed by a lossy uplink. Every link and BGP session is up
 # in all three. Usage: bash tests/capture-opening-case.sh > results/opening-case.md

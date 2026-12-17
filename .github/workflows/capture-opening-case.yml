@@ -1,4 +1,4 @@
-# Captures the real fabric output that Course 1's opening case shows students.
+# Captures the real fabric output that Course 1's slow-job case (section 9.6) shows students.
 name: capture-opening-case
 
 on:
