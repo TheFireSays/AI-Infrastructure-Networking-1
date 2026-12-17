@@ -71,7 +71,7 @@ Finish with `make reset`.
 
 ## Answer key
 
-1. On a lightly loaded virtual fabric, typically several times: the p99.9 sits well above the p50, and the max further still. The mean sits close to the p50, above it, because most samples are small and a few large ones pull it up. Your numbers will vary.
+1. On a lightly loaded virtual fabric, typically several times: the p99.9 sits well above the p50, and the max further still. The mean sits close to the p50, above it, because most samples are small and a few large ones pull it up. Your numbers will vary, the p99.9 most of all: from 1,000 samples it rests on about one sample.
 2. 1 − 0.99¹⁰⁰⁰, which is almost 100%. At 1,000 flows, one flow's p99 is every step's typical case.
 3. About twice as slow (the course's run: about 20 s to about 41 s), with thousands of retransmits. `make check` passes; the 3-ping pingmesh is all `ok` or shows one or two misses that look like noise.
 4. A few percent loss on some pairs, none on others. Three pings can't see loss of 3 in 100; 300 can.
