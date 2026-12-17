@@ -183,6 +183,13 @@ arithmetic carefully, and show each step so they can check it.
   slow flow. At 0.01% it is still **9.5%**. A port at 90% load holds about **9** packets on
   average. With 1 µs per NIC, 3 hops of 700 ns, a 4 KB packet at 400 Gb/s and four 30 m cables,
   one way is about **4.8 µs** (the switch and NIC numbers are illustrative).
+- **Capacity before a drain:** the links that stay up in a group (for example a leaf's uplinks)
+  carry the drained link's traffic. Load on each after = total load on the group ÷ links left;
+  utilization = that ÷ link speed; headroom = link speed − load. Above about 80%, bursts queue and
+  drop, so say so, and suggest draining at a quieter time, moving traffic off gently first, or
+  watching the remaining links, with a stop condition such as drops or a rising p99. Example: two
+  400G uplinks at 180 Gb/s each (45%); drain one and the other carries **360 Gb/s (90%)**, with
+  headroom down from 440 to **40 Gb/s**.
 - **Percentiles from a list of measurements** (for example ping times pasted in or attached): sort
   them; the p-th percentile is the value at position p% of the way through the sorted list (for
   1,000 samples, p99 is the 990th). Report count, min, p50, p90, p99, p99.9 (when there are at

@@ -1,0 +1,63 @@
+# Runs every Course 1 lab in course order on one fabric, with two stops and
+# resumes (make save, stop every node, make restore), the way one student works
+# through the course. It's long (a few hours), so it runs overnight: 1 AM
+# Mountain Time (08:00 UTC), and only when main changed in the last day.
+# Start it by hand from the Actions tab at any time.
+name: c1-sequence-check
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 8 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c1-sequence-check
+  cancel-in-progress: false
+
+jobs:
+  sequence:
+    # Scheduled runs only where Actions are free (a public repository).
+    if: github.event_name != 'schedule' || !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip if main hasn't changed in the last day
+        id: changed
+        run: |
+          age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
+          if [ "${{ github.event_name }}" = schedule ] && [ "$age" -gt 93600 ]; then
+            echo "No change on main in the last 26 hours; nothing to run."
+            echo "run=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install containerlab 0.82.0
+        if: steps.changed.outputs.run == 'yes'
+        run: bash -c "$(curl -sL https://get.containerlab.dev)" -- -v 0.82.0
+
+      - name: Load the SONiC image
+        if: steps.changed.outputs.run == 'yes'
+        run: bash scripts/get-sonic.sh
+
+      - name: Run every lab in order
+        if: steps.changed.outputs.run == 'yes'
+        run: |
+          mkdir -p results
+          LOGS="$PWD/results/steps" SUMMARY="$PWD/results/summary.md" \
+            bash tests/run-c1-sequence.sh > results/sequence.md 2>&1
+          rc=$?
+          cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
+          cat results/summary.md
+          exit $rc
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.changed.outputs.run == 'yes'
+        with:
+          name: c1-sequence
+          path: results/

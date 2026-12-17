@@ -1,3 +1,4 @@
+# SIMULATED for this course: written in the real tool's format, not captured from real GPUs.
 node-a:52100:52100 [0] NCCL INFO NCCL version 2.23.4+cuda12.6
 node-a:52100:52100 [0] NCCL INFO Bootstrap : Using eth0:10.0.0.11<0>
 node-a:52100:52100 [0] NCCL INFO NET/Plugin: Could not find: libnccl-net.so. Using internal network plugin.

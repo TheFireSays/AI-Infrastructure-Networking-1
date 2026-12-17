@@ -70,7 +70,7 @@ Answer:
 
 ### Part 3: Read a GPU server's topology
 
-`data/topo-hgx-healthy.txt` and `data/topo-hgx-misplaced.txt` are made-up `nvidia-smi topo -m` matrices, shaped like a real eight-GPU server. Read each GPU's row across the NIC columns. The legend at the bottom says what each code means. PXB or PIX is close, NODE crosses the CPU's PCIe complex, SYS crosses between CPU sockets.
+`data/topo-hgx-healthy.txt` and `data/topo-hgx-misplaced.txt` are simulated `nvidia-smi topo -m` matrices, in the real tool's format for an eight-GPU server. Read each GPU's row across the NIC columns. The legend at the bottom says what each code means. PXB or PIX is close, NODE crosses the CPU's PCIe complex, SYS crosses between CPU sockets.
 
 Fill in, for each file:
 
@@ -88,7 +88,7 @@ Answer:
 
 ### Part 4: Read a PCIe link
 
-`data/lspci-sample.txt` is made-up `lspci` output for two of the server's NICs. `LnkCap` is what the link can do; `LnkSta` is what it trained at.
+`data/lspci-sample.txt` is simulated `lspci` output for two of the server's NICs. `LnkCap` is what the link can do; `LnkSta` is what it trained at.
 
 Ask the kit: "What's the bandwidth of a PCIe Gen5 link at x16, and at x8, in GB/s one way? Can each carry a 400 Gb/s NIC at line rate?"
 
