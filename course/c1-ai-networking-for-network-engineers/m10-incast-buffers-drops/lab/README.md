@@ -8,7 +8,7 @@ This lab wraps [Lab 10A, Incast and buffers](../../../../labs/08-incast/README.m
 
 ## What
 
-You'll build an incast of three senders into gpu3, shrink the port's buffer to switch-chip size, find the drops in the switch counters and the retransmits at the senders, and work out with the kit how much buffer it would take not to drop.
+You'll build an incast of three senders into gpu3, shrink the port's queue until it overflows, find the drops in the switch counters and the retransmits at the senders, and work out with the manual worksheet (calculation 10) how much buffer it would take not to drop.
 
 ## Why
 
@@ -18,7 +18,7 @@ Incast is the other common "the network is slow" ticket, and unlike a hash colli
 
 ### Part 1: Predict
 
-With the kit, before you start:
+With the manual worksheet (calculations 1 and 10), before you start:
 
 1. Three senders, 50 MB each, into gpu3's 200 Mbit/s link. How long must the incast take, at best?
 2. Three senders each burst 2 MB at once into one 200 Mbit/s port, and each sender's own link is 200 Mbit/s. What's the peak queue? How long does the last byte wait?
@@ -30,7 +30,7 @@ Do Lab 10A part 1. Then:
 3. Which port sent the most packets? Were there any drops or retransmits?
 4. The port's queue holds 10,000 packets. Why does a big queue hide the incast, and what did every packet pay instead?
 
-### Part 3: A switch-sized queue
+### Part 3: A small queue
 
 Do Lab 10A part 2. Then:
 

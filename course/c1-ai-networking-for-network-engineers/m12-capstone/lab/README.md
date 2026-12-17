@@ -18,12 +18,12 @@ This is the job. Someone hands you a workload and asks what network it needs, th
 
 ### Part 1: The requirements (about 2 hours)
 
-**Step 1: Sizes, by hand, with the kit.** Write down, showing your steps:
+**Step 1: Sizes, by hand.** Use the manual worksheet (or the kit) and write down, showing your steps:
 
-1. The total training state at 16 bytes per parameter (kit 2). The job: a mixture-of-experts model with 46.7B parameters in all, 12.9B active per token (8 experts per layer, top 2), trained on 64 GPUs (8 servers of 8, 989 TFLOP/s bf16, 80 GB each, 400G NIC per GPU) with 2,097,152 tokens per step. Does it fit on one GPU? On one server?
-2. The compute per step at 40% utilization, and how long the backward pass is (kit 12).
+1. The total training state at 16 bytes per parameter (worksheet 2). The job: a mixture-of-experts model with 46.7B parameters in all, 12.9B active per token (8 experts per layer, top 2), trained on 64 GPUs (8 servers of 8, 989 TFLOP/s bf16, 80 GB each, 400G NIC per GPU) with 2,097,152 tokens per step. Does it fit on one GPU? On one server?
+2. The compute per step at 40% utilization, and how long the backward pass is (worksheet 12).
 3. The expert gradient bytes per GPU in bf16, if the 8 experts of each layer are split over the 8 GPUs of a server (the expert weights are 45.1B of the 46.7B).
-4. Which traffic runs every layer, and which once per step (module 2, kit 3). Which can overlap with compute?
+4. Which traffic runs every layer, and which once per step (module 2, worksheet 3). Which can overlap with compute, and how much of it would still show at the end of backward (worksheet 12)?
 
 **Step 2: The team's placement table.** The ML team ran five placements through their planning tool and sent you this. "State" is the training state per GPU; "busiest NIC" and "busiest NVLink" are the seconds of traffic on the busiest link per step, before any overlap; "on rail" is the share of bytes leaving a server that go GPU i to GPU i of another server.
 
@@ -37,7 +37,7 @@ This is the job. Someone hands you a workload and asks what network it needs, th
 
 Compute is 6.40 s per step for all five. For each placement, answer: does it fit in 80 GB? What crosses the servers, every layer or once a step? Can it hide behind the backward pass (about two thirds of compute)?
 
-**Step 3: Choose, and stress it.** Pick one placement and reject at least two, each with the number that ruled it out. Then, with the kit, test your choice:
+**Step 3: Choose, and stress it.** Pick one placement and reject at least two, each with the number that ruled it out. Then, with the worksheet (or the kit), test your choice:
 
 - One expert gets twice the tokens of each of the others. Does the extra traffic land on NVLink or the fabric?
 - The NICs are 200G instead of 400G. Does your busiest NIC time still hide?
@@ -54,11 +54,11 @@ Compute is 6.40 s per step for all five. For each placement, answer: does it fit
 
 ### Part 2: Build and sign off (about 1.5 hours)
 
-Do Lab 12A parts 1 and 2. Write down your baseline all-reduce time.
+Do Lab 12A parts 1 and 2. Write down your baseline all-reduce time and busbw from `make allreduce`. This is the application number you'll hand back after every repair.
 
 ### Part 3: Run it (about 1.5 hours)
 
-Do Lab 12A part 3: all five tickets, then one at random. For each, write the two lines: cause, and the evidence that proved it.
+Do Lab 12A part 3: all five tickets, then one at random. For each, write three lines: the cause, the evidence that proved it, and a `make allreduce` after the fix compared with your baseline. A ticket is closed when the job is back near its baseline, not only when the switch looks clean. Runs in a codespace differ by tens of percent, and a run whose two ring hops share one uplink is slower, so if one run is far above baseline, run it again before you decide the fix isn't finished.
 
 ### Part 4: The design note (about 30 minutes)
 
@@ -67,8 +67,8 @@ Do Lab 12A part 4. Then add one paragraph that links it to your part 1 note: wha
 ## What to hand in to yourself
 
 - Part 1: the four sizes, your placement choice with two rejections, the stress tests, the server sketch, the requirements note, and your rubric score.
-- Parts 2 and 3: the baseline, `make grade STRICT=1` passing, and two lines per ticket.
-- Part 4: the design note.
+- Parts 2 and 3: the baseline, `make grade STRICT=1` passing, and three lines per ticket, ending with the all-reduce time after the fix.
+- Part 4: the design note, including the handoff state.
 
 ## Answer key for parts 2 to 4
 

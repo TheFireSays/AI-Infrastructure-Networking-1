@@ -39,7 +39,8 @@ When `make check` passes, tune it for a training job:
 - Jumbo frames end to end. The hosts are at 9,000; check every switch port is
   at least that (Lab 7A).
 - Hashing on the full 5-tuple on both leaves (Lab 6B). Note that this setting
-  lives in the switch's kernel and does not survive a restart.
+  lives in the switch's kernel, not its configuration files. `make save` and
+  `make restore` carry it in the lab; on a real switch it must be saved.
 - BFD on the BGP sessions, so a dead link is noticed in under a second
   (Lab 7B). Optional: `make grade` doesn't check it, your design note should
   say whether you'd turn it on.
@@ -80,7 +81,11 @@ For each one:
    fabric. `make reset` is not a fix.
 4. Run `make grade STRICT=1` until it passes, and `make allreduce` to show
    the job is back to its baseline.
-5. Write two lines in your notes: the cause, and the evidence that proved it.
+5. Write three lines in your notes: the cause, the evidence that proved it,
+   and the all-reduce time after the fix next to your baseline. A ticket is
+   closed when the job is back near its baseline, not only when the switches
+   look clean. Runs here differ by tens of percent, so if one run is far off,
+   run it again before you decide.
 
 `make break TICKET=list` lists the tickets by title. Running `make break`
 with no ticket number picks one at random, which is the better test once you
@@ -108,6 +113,8 @@ One page, for a colleague who will run this fabric after you:
 - What you would monitor so that tickets 2, 3 and 4 are caught before a user
   notices, and which counter or test catches each one.
 - One thing you would change to scale this design to 64 leaves.
+- The state you hand over: the last `make grade STRICT=1` result, and your
+  baseline and final all-reduce times.
 
 ## Check yourself
 

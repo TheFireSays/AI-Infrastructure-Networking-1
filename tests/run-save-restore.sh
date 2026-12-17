@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Tests make save and make restore the way a student meets them: build the
-# fabric by hand (Lab 6A on blank switches), add BFD and an MTU change, save,
-# stop every node as a codespace stop does, restore, and check that BGP, BFD,
-# the MTU and reachability all came back. Writes a Markdown report.
+# fabric by hand (Lab 6A on blank switches), add BFD and an MTU change, set
+# link speeds, a delay, loss and a short queue with make links and the 5-tuple
+# hash on the leaves, save, stop every node as a codespace stop does, restore,
+# and check that BGP, BFD, the MTU, the link settings, the hash and
+# reachability all came back. Writes a Markdown report.
 # Usage: bash tests/run-save-restore.sh > report.md   (start from make blank)
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$here/.."
@@ -39,6 +41,27 @@ mtu_9100() { run leaf1 'show interfaces status Ethernet0' | grep -q 9100; }
 check "BFD up before save" bfd_up
 check "MTU 9100 before save" mtu_9100
 
+say "" "## Set link speeds, a delay, loss and a short queue, and the 5-tuple hash" "" '```'
+make -C "$root" links SPEED=200M >/dev/null
+make -C "$root" links DELAY=2ms LINK=spine2-leaf2 >/dev/null
+make -C "$root" links LOSS=3 LINK=spine1-leaf2 >/dev/null
+make -C "$root" links QUEUE=100 LINK=leaf2-gpu3 >/dev/null
+for n in leaf1 leaf2; do run "$n" 'sysctl -qw net.ipv4.fib_multipath_hash_policy=1'; done
+make -C "$root" links
+say '```' ""
+qdisc() { docker exec "clab-fabric-$1" tc qdisc show dev "$2" 2>&1; }
+links_kept() {
+  qdisc leaf1 eth3 | grep -q 'rate 200Mbit' &&
+  qdisc gpu4 eth1 | grep -q 'rate 200Mbit' &&
+  qdisc spine2 eth2 | grep -q 'delay 2' &&
+  qdisc leaf2 eth1 | grep -q 'loss 3%' &&
+  qdisc leaf2 eth3 | grep -q 'limit 100 ' &&
+  qdisc gpu3 eth1 | grep -q 'limit 100 '
+}
+hash_kept() { for n in leaf1 leaf2; do [ "$(run "$n" 'sysctl -n net.ipv4.fib_multipath_hash_policy')" = 1 ] || return 1; done; }
+check "Link settings set before save" links_kept
+check "5-tuple hash set before save" hash_kept
+
 say "" "## make save" "" '```'
 make -C "$root" save; rc=$?
 say '```' ""
@@ -62,6 +85,14 @@ sleep 10
 check "BFD up after restore" bfd_up
 check "MTU 9100 after restore" mtu_9100
 check "BGP neighbor descriptions kept" bash -c "docker exec clab-fabric-leaf1 vtysh -c 'show running-config' | grep -q 'neighbor 10.0.1.0 description'"
+check "Link speeds, delay, loss and queue kept" links_kept
+check "5-tuple hash kept on both leaves" hash_kept
+say "" '```'
+make -C "$root" links
+for n in leaf2:eth1 spine2:eth2 leaf2:eth3; do qdisc "${n%%:*}" "${n#*:}"; done
+say '```' ""
+# Clear the loss so the pingmesh below tests reachability, not luck.
+make -C "$root" links LOSS=0 LINK=spine1-leaf2 >/dev/null
 say "" '```'
 run leaf1 "vtysh -c 'show bgp summary'; vtysh -c 'show bfd peers brief'; show interfaces status"
 say '```' ""

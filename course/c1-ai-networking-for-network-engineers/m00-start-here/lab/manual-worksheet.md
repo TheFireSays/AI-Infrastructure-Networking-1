@@ -51,7 +51,7 @@ Write each given down as a name, a value and a unit (`S = 1 GB`, `rate = 400 Gb/
 - **algbw** = S ÷ time. **busbw** = algbw × 2 × (N − 1) ÷ N for all-reduce, or × (N − 1) ÷ N for the others. Across servers, compare busbw with one server's NICs added together, in GB/s: 50 GB/s for one 400G NIC, 400 GB/s for eight.
 - **Example:** all-reduce, 16 servers with one GPU and one 400G NIC each, 1 GB in 50 ms. algbw = 1 ÷ 0.05 = **20 GB/s**. Factor = 2 × 15 ÷ 16 = 1.875. busbw = 20 × 1.875 = **37.5 GB/s**. 37.5 ÷ 50 = **75%** of the link.
 - **Fitting alpha and bandwidth from two runs:** time = (steps × alpha) + (factor × size ÷ bandwidth). Run two sizes. Subtract the two times: the alpha part cancels, so bandwidth = factor × (size1 − size2) ÷ (time1 − time2). Put that bandwidth back into either run to get alpha.
-- **Check:** busbw can never be above that limit. Below about 80% of it, look for a slow link, congestion or a bad optic. A ring runs at the speed of its slowest hop.
+- **Check:** busbw shouldn't be above that limit for a ring across servers (in-network reduction, such as NVLS or SHARP, is the exception). Below about 80% of it, something on the path is slow: a fabric link, congestion, or something inside the server, such as PCIe, NUMA placement or a TCP fallback. A ring runs at the speed of its slowest hop.
 
 ## 5. Traffic matrix
 
@@ -118,9 +118,12 @@ Write each given down as a name, a value and a unit (`S = 1 GB`, `rate = 400 Gb/
 ## 12. Compute time per step, and what the network can hide
 
 - **Formula:** compute per step ≈ 6 × active parameters × tokens per step. Time = that ÷ (GPUs × peak FLOP/s × utilization). Backward ≈ two thirds of it.
-- **Overlap:** once-per-step gradient traffic hides behind the backward pass if its busiest-link time is shorter. Per-layer traffic (tensor parallel, expert all-to-all) can't hide this way.
+- **Overlap:** once-per-step gradient traffic can hide behind the backward pass if its busiest-link time is shorter. Per-layer traffic (tensor parallel, expert all-to-all) can't hide this way.
+- **Why "can", not "does":** gradients are sent in buckets as backward produces them, so the first bucket can't start until backward has made it, and the last bucket is only ready when backward ends. That last bucket's transfer, plus any traffic that didn't fit in backward, shows up as extra step time. Communication also shares the GPU with compute, so backward can run a little slower while it overlaps. Treat "hides" as a first estimate, and check it against a measured step time.
+- **Exposed time, first estimate:** exposed ≈ the last bucket's transfer time + max(0, gradient time − backward time). Step ≈ compute + exposed.
 - **Example:** 12.9B active, 2,097,152 tokens, 64 GPUs at 989 TFLOP/s and 40%. Top: 6 × 12.9 × 10⁹ × 2,097,152 ≈ 1.62 × 10¹⁷. Bottom: 64 × 989 × 10¹² × 0.4 ≈ 2.53 × 10¹⁶. Time ≈ **6.4 s**, backward ≈ **4.3 s**.
 - **Smallest batch that still hides the gradients:** backward time grows with tokens per step, the gradient time doesn't. Work out backward time for one token per GPU, then divide the gradient time by it: that's the smallest number of tokens per GPU that hides it.
+- **Overlap example:** backward 4.3 s, busiest-NIC gradient time 0.78 s, sent in 25 equal buckets. Each bucket takes 0.78 ÷ 25 ≈ 0.03 s. 0.78 is well under 4.3, so nearly all of it hides, and only about the last bucket shows: step ≈ 6.4 + 0.03 ≈ **6.43 s**. If the gradient time were 5 s, the exposed part would be about 5 ÷ 25 + (5 − 4.3) = 0.2 + 0.7 = **0.9 s**.
 - **Check:** more GPUs shorten it; how the job is split doesn't change it.
 
 ## Practice set
