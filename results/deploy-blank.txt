@@ -1,0 +1,80 @@
+02:19:58 INFO Containerlab started version=0.82.0
+02:19:58 INFO Parsing & checking topology file=fabric.clab.yml
+02:19:58 INFO Creating docker network name=clab IPv4 subnet=172.20.20.0/24 IPv6 subnet=3fff:172:20:20::/64 MTU=0
+02:19:58 INFO Pulling image image=ghcr.io/hellt/network-multitool@sha256:a8d96c19e593e227d7b16d320a04256ba00434028f0adb9f7da206bf098c7140
+02:20:02 INFO Done pulling image image=ghcr.io/hellt/network-multitool@sha256:a8d96c19e593e227d7b16d320a04256ba00434028f0adb9f7da206bf098c7140
+02:20:03 INFO Creating lab directory path=/home/runner/work/AI-Infrastructure-Networking-1/AI-Infrastructure-Networking-1/fabric/clab-fabric
+02:20:03 INFO Creating container name=gpu2
+02:20:03 INFO Creating container name=leaf2
+02:20:03 INFO Creating container name=gpu4
+02:20:03 INFO Creating container name=spine2
+02:20:04 INFO Created link: spine2:eth2 ▪┄┄▪ leaf2:eth2
+02:20:04 INFO Creating container name=leaf1
+02:20:04 INFO Created link: leaf2:eth4 ▪┄┄▪ gpu4:eth1
+02:20:04 INFO Creating container name=gpu3
+02:20:04 INFO Created link: leaf2:eth3 ▪┄┄▪ gpu3:eth1
+02:20:04 INFO Created link: spine2:eth1 ▪┄┄▪ leaf1:eth2
+02:20:04 INFO Created link: leaf1:eth4 ▪┄┄▪ gpu2:eth1
+02:20:04 INFO Creating container name=spine1
+02:20:04 INFO Created link: spine1:eth1 ▪┄┄▪ leaf1:eth1
+02:20:04 INFO Created link: spine1:eth2 ▪┄┄▪ leaf2:eth1
+02:20:26 INFO Creating container name=gpu1
+02:20:27 INFO Created link: leaf1:eth3 ▪┄┄▪ gpu1:eth1
+02:20:28 INFO Executed command node=gpu2 command="sh /configs/gpu2.sh" stdout=""
+02:20:28 INFO Executed command node=gpu4 command="sh /configs/gpu4.sh" stdout=""
+02:20:28 INFO Executed command node=gpu3 command="sh /configs/gpu3.sh" stdout=""
+02:20:28 INFO Executed command node=spine2 command="bash /configs/spine2.sh"
+  stdout=
+  │ bgpd: started
+  │ Running command: /usr/local/bin/sonic-cfggen -d --print-data > /etc/sonic/config_db.json
+
+02:20:28 INFO Executed command node=leaf2 command="bash /configs/leaf2.sh"
+  stdout=
+  │ bgpd: started
+  │ Running command: /usr/local/bin/sonic-cfggen -d --print-data > /etc/sonic/config_db.json
+
+02:20:28 INFO Executed command node=gpu1 command="sh /configs/gpu1.sh" stdout=""
+02:20:28 INFO Executed command node=spine1 command="bash /configs/spine1.sh"
+  stdout=
+  │ bgpd: started
+  │ Running command: /usr/local/bin/sonic-cfggen -d --print-data > /etc/sonic/config_db.json
+
+02:20:28 INFO Executed command node=leaf1 command="bash /configs/leaf1.sh"
+  stdout=
+  │ bgpd: started
+  │ Running command: /usr/local/bin/sonic-cfggen -d --print-data > /etc/sonic/config_db.json
+
+02:20:28 INFO Adding host entries path=/etc/hosts
+02:20:28 INFO Adding SSH config for nodes path=/etc/ssh/ssh_config.d/clab-fabric.conf
+02:20:28 INFO containerlab version
+  🎉=
+  │ A newer containerlab version (0.83.0) is available!
+  │ Release notes: https://containerlab.dev/rn/0.83/
+  │ Run 'clab version upgrade' or see https://containerlab.dev/install/ for other installation options.
+[1m╭[0m[1m────────────────────[0m[1m┬[0m[1m─────────────────────────────────────────────────────────────────────────────────────────────────────────[0m[1m┬[0m[1m─────────[0m[1m┬[0m[1m───────────────────[0m[1m╮[0m
+[1m│[0m[1m        Name        [0m[1m│[0m[1m                                                Kind/Image                                               [0m[1m│[0m[1m  State  [0m[1m│[0m[1m   IPv4/6 Address  [0m[1m│[0m
+[1m├[0m[1m────────────────────[0m[1m┼[0m[1m─────────────────────────────────────────────────────────────────────────────────────────────────────────[0m[1m┼[0m[1m─────────[0m[1m┼[0m[1m───────────────────[0m[1m┤[0m
+│ clab-fabric-gpu1   │ linux                                                                                                   │ running │ 172.20.20.5       │
+│                    │ ghcr.io/hellt/network-multitool@sha256:a8d96c19e593e227d7b16d320a04256ba00434028f0adb9f7da206bf098c7140 │         │ 3fff:172:20:20::5 │
+├────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼───────────────────┤
+│ clab-fabric-gpu2   │ linux                                                                                                   │ running │ 172.20.20.6       │
+│                    │ ghcr.io/hellt/network-multitool@sha256:a8d96c19e593e227d7b16d320a04256ba00434028f0adb9f7da206bf098c7140 │         │ 3fff:172:20:20::6 │
+├────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼───────────────────┤
+│ clab-fabric-gpu3   │ linux                                                                                                   │ running │ 172.20.20.7       │
+│                    │ ghcr.io/hellt/network-multitool@sha256:a8d96c19e593e227d7b16d320a04256ba00434028f0adb9f7da206bf098c7140 │         │ 3fff:172:20:20::7 │
+├────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼───────────────────┤
+│ clab-fabric-gpu4   │ linux                                                                                                   │ running │ 172.20.20.8       │
+│                    │ ghcr.io/hellt/network-multitool@sha256:a8d96c19e593e227d7b16d320a04256ba00434028f0adb9f7da206bf098c7140 │         │ 3fff:172:20:20::8 │
+├────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼───────────────────┤
+│ clab-fabric-leaf1  │ sonic-vs                                                                                                │ running │ 172.20.20.9       │
+│                    │ docker-sonic-vs:202511                                                                                  │         │ 3fff:172:20:20::9 │
+├────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼───────────────────┤
+│ clab-fabric-leaf2  │ sonic-vs                                                                                                │ running │ 172.20.20.2       │
+│                    │ docker-sonic-vs:202511                                                                                  │         │ 3fff:172:20:20::2 │
+├────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼───────────────────┤
+│ clab-fabric-spine1 │ sonic-vs                                                                                                │ running │ 172.20.20.3       │
+│                    │ docker-sonic-vs:202511                                                                                  │         │ 3fff:172:20:20::3 │
+├────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼───────────────────┤
+│ clab-fabric-spine2 │ sonic-vs                                                                                                │ running │ 172.20.20.4       │
+│                    │ docker-sonic-vs:202511                                                                                  │         │ 3fff:172:20:20::4 │
+╰────────────────────┴─────────────────────────────────────────────────────────────────────────────────────────────────────────┴─────────┴───────────────────╯
