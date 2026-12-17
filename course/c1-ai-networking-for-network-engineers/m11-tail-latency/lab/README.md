@@ -27,7 +27,7 @@ docker exec clab-fabric-gpu1 ping -c 1000 -i 0.01 -q 10.10.3.11
 docker exec clab-fabric-gpu1 ping -c 1000 -i 0.01 10.10.3.11 | grep -o 'time=[0-9.]*' | cut -d= -f2 > rtt.txt
 ```
 
-Paste the contents of `rtt.txt` into your AI assistant with the kit, and ask for the mean, p50, p99, p99.9 and max. Without an assistant, open `rtt.txt` in a spreadsheet and use calculation 11 of the manual worksheet.
+Paste the contents of `rtt.txt` into your AI assistant with the kit, and ask for the mean, p50, p99, p99.9 and max. Without an assistant, use calculation 11 of the manual worksheet: `sort -n rtt.txt | sed -n '500p;990p;999p'` prints the p50, p99 and p99.9.
 
 1. How many times the p50 is the p99.9? Is the mean closer to the p50 or the p99?
 2. With the kit: if a step has 1,000 flows and each has a 1% chance of hitting the p99, how often does a step see at least one?

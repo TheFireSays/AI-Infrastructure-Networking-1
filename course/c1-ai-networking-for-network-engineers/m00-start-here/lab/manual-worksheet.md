@@ -111,7 +111,7 @@ Write each given down as a name, a value and a unit (`S = 1 GB`, `rate = 400 Gb/
 - **Slowest of N:** chance at least one of N is slow = 1 − (1 − p)^N. Your phone calculator's `x^y` key does the power.
 - **Queue at load ρ:** average packets in the system = ρ ÷ (1 − ρ).
 - **Latency budget, one way** ≈ 2 × NIC time + hops × switch latency + one serialization + cables × meters × 5 ns.
-- **Percentiles from a list:** sort the list (a spreadsheet's sort is fine). The p-th percentile is the value p% of the way down: of 1,000 samples, p99 is the 990th. Spreadsheets also have `PERCENTILE`, `AVERAGE`, `MIN` and `MAX`. Spreadsheets compute percentiles in slightly different ways, so small differences are normal. A p99.9 from 1,000 samples rests on about one sample, so it moves a lot from run to run; it takes tens of thousands of samples to pin it down.
+- **Percentiles from a list:** sort the list (`sort -n` in the codespace shell does it). The p-th percentile is the value p% of the way down: of 1,000 samples, p99 is the 990th. Tools compute percentiles in slightly different ways, so small differences are normal. A p99.9 from 1,000 samples rests on about one sample, so it moves a lot from run to run; it takes tens of thousands of samples to pin it down.
 - **Example:** 1,000 flows, each slow 0.1% of the time: 1 − 0.999^1000 = **63%**. At 90% load: 0.9 ÷ 0.1 = **9** packets.
 - **Capacity before a drain:** the links that stay up carry the drained link's traffic. Load on each after = total load on the group ÷ links left. Utilization = that ÷ link speed. Headroom = link speed − load. Above about 80%, bursts start to queue and drop (the queue formula above), so drain at a quieter time, move traffic off gently, or accept the risk and watch the remaining link. Decide before you start what makes you stop: for example, drops or rising p99 on the remaining link.
 - **Drain example:** two 400G uplinks at 180 Gb/s each (45%). Drain one: 360 ÷ 1 = **360 Gb/s** on the other, **90%**, and headroom falls from 440 to **40 Gb/s**. That's tight: a burst or an incast will queue.
@@ -178,4 +178,4 @@ Do these by hand, then check below. If you use the kit too, compare its steps wi
 | Lab 11 (tail latency) | 11 |
 | Lab 12, capstone part 1 | 2, 3, 4, 7, 9, 12 |
 
-Where a lab says "ask the kit", do the same question with the calculation listed here, and compare with that lab's answer key. For lab 11's percentiles, a spreadsheet does the sorting.
+Where a lab says "ask the kit", do the same question with the calculation listed here, and compare with that lab's answer key. For lab 11's percentiles, `sort -n` does the sorting.
