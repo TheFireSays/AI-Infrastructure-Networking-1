@@ -1,0 +1,192 @@
+02:57:58 INFO Containerlab started version=0.82.0
+02:57:58 INFO Parsing & checking topology file=fabric.clab.yml
+02:57:58 INFO Creating docker network name=clab IPv4 subnet=172.20.20.0/24 IPv6 subnet=3fff:172:20:20::/64 MTU=0
+02:57:58 INFO Pulling image image=ghcr.io/hellt/network-multitool@sha256:a8d96c19e593e227d7b16d320a04256ba00434028f0adb9f7da206bf098c7140
+02:58:02 INFO Done pulling image image=ghcr.io/hellt/network-multitool@sha256:a8d96c19e593e227d7b16d320a04256ba00434028f0adb9f7da206bf098c7140
+02:58:02 INFO Creating lab directory path=/home/runner/work/AI-Infrastructure-Networking-1/AI-Infrastructure-Networking-1/fabric/clab-fabric
+02:58:02 INFO Creating container name=gpu3
+02:58:02 INFO Creating container name=spine1
+02:58:02 INFO Creating container name=gpu1
+02:58:02 INFO Creating container name=spine2
+02:58:03 INFO Creating container name=gpu2
+02:58:03 INFO Creating container name=leaf1
+02:58:03 INFO Created link: spine1:eth1 ▪┄┄▪ leaf1:eth1
+02:58:03 INFO Created link: spine2:eth1 ▪┄┄▪ leaf1:eth2
+02:58:03 INFO Created link: leaf1:eth3 ▪┄┄▪ gpu1:eth1
+02:58:03 INFO Created link: leaf1:eth4 ▪┄┄▪ gpu2:eth1
+02:58:03 INFO Creating container name=gpu4
+02:58:04 INFO Creating container name=leaf2
+02:58:04 INFO Created link: spine1:eth2 ▪┄┄▪ leaf2:eth1
+02:58:04 INFO Created link: spine2:eth2 ▪┄┄▪ leaf2:eth2
+02:58:04 INFO Created link: leaf2:eth3 ▪┄┄▪ gpu3:eth1
+02:58:04 INFO Created link: leaf2:eth4 ▪┄┄▪ gpu4:eth1
+02:58:31 INFO Executed command node=gpu3 command="sh /configs/gpu3.sh" stdout=""
+02:58:31 INFO Executed command node=gpu1 command="sh /configs/gpu1.sh" stdout=""
+02:58:31 INFO Executed command node=gpu2 command="sh /configs/gpu2.sh" stdout=""
+02:58:31 INFO Executed command node=gpu4 command="sh /configs/gpu4.sh" stdout=""
+02:58:31 INFO Executed command node=spine2 command="bash /configs/spine2.sh"
+  stdout=
+  │ bgpd: started
+  │ 
+  │ Hello, this is FRRouting (version 10.4.1).
+  │ Copyright 1996-2005 Kunihiro Ishiguro, et al.
+  │ 
+  │ spine2# configure terminal
+  │ spine2(config)# router bgp 65100
+  │ spine2(config-router)#  bgp router-id 10.255.0.2
+  │ spine2(config-router)#  no bgp ebgp-requires-policy
+  │ spine2(config-router)#  neighbor 10.0.2.1 remote-as 65101
+  │ spine2(config-router)#  neighbor 10.0.2.1 description leaf1
+  │ spine2(config-router)#  neighbor 10.0.2.3 remote-as 65102
+  │ spine2(config-router)#  neighbor 10.0.2.3 description leaf2
+  │ spine2(config-router)#  address-family ipv4 unicast
+  │ spine2(config-router-af)#   network 10.255.0.2/32
+  │ spine2(config-router-af)#   maximum-paths 8
+  │ spine2(config-router-af)#  exit-address-family
+  │ spine2(config-router)# end
+  │ spine2# write memory
+  │ Note: this version of vtysh never writes vtysh.conf
+  │ 
+  │ Warning: attempting direct configuration write without watchfrr.
+  │ File permissions and ownership may be incorrect, or write may fail.
+  │ 
+  │ Building Configuration...
+  │ Integrated configuration saved to /etc/frr/frr.conf
+  │ [OK]
+  │ spine2# 
+  │ Running command: /usr/local/bin/sonic-cfggen -d --print-data > /etc/sonic/config_db.json
+
+02:58:31 INFO Executed command node=spine1 command="bash /configs/spine1.sh"
+  stdout=
+  │ bgpd: started
+  │ 
+  │ Hello, this is FRRouting (version 10.4.1).
+  │ Copyright 1996-2005 Kunihiro Ishiguro, et al.
+  │ 
+  │ spine1# configure terminal
+  │ spine1(config)# router bgp 65100
+  │ spine1(config-router)#  bgp router-id 10.255.0.1
+  │ spine1(config-router)#  no bgp ebgp-requires-policy
+  │ spine1(config-router)#  neighbor 10.0.1.1 remote-as 65101
+  │ spine1(config-router)#  neighbor 10.0.1.1 description leaf1
+  │ spine1(config-router)#  neighbor 10.0.1.3 remote-as 65102
+  │ spine1(config-router)#  neighbor 10.0.1.3 description leaf2
+  │ spine1(config-router)#  address-family ipv4 unicast
+  │ spine1(config-router-af)#   network 10.255.0.1/32
+  │ spine1(config-router-af)#   maximum-paths 8
+  │ spine1(config-router-af)#  exit-address-family
+  │ spine1(config-router)# end
+  │ spine1# write memory
+  │ Note: this version of vtysh never writes vtysh.conf
+  │ 
+  │ Warning: attempting direct configuration write without watchfrr.
+  │ File permissions and ownership may be incorrect, or write may fail.
+  │ 
+  │ Building Configuration...
+  │ Integrated configuration saved to /etc/frr/frr.conf
+  │ [OK]
+  │ spine1# 
+  │ Running command: /usr/local/bin/sonic-cfggen -d --print-data > /etc/sonic/config_db.json
+
+02:58:31 INFO Executed command node=leaf1 command="bash /configs/leaf1.sh"
+  stdout=
+  │ bgpd: started
+  │ 
+  │ Hello, this is FRRouting (version 10.4.1).
+  │ Copyright 1996-2005 Kunihiro Ishiguro, et al.
+  │ 
+  │ leaf1# configure terminal
+  │ leaf1(config)# router bgp 65101
+  │ leaf1(config-router)#  bgp router-id 10.255.0.11
+  │ leaf1(config-router)#  no bgp ebgp-requires-policy
+  │ leaf1(config-router)#  neighbor 10.0.1.0 remote-as 65100
+  │ leaf1(config-router)#  neighbor 10.0.1.0 description spine1
+  │ leaf1(config-router)#  neighbor 10.0.2.0 remote-as 65100
+  │ leaf1(config-router)#  neighbor 10.0.2.0 description spine2
+  │ leaf1(config-router)#  address-family ipv4 unicast
+  │ leaf1(config-router-af)#   network 10.255.0.11/32
+  │ leaf1(config-router-af)#   network 10.10.1.0/24
+  │ leaf1(config-router-af)#   network 10.10.2.0/24
+  │ leaf1(config-router-af)#   maximum-paths 8
+  │ leaf1(config-router-af)#  exit-address-family
+  │ leaf1(config-router)# end
+  │ leaf1# write memory
+  │ Note: this version of vtysh never writes vtysh.conf
+  │ 
+  │ Warning: attempting direct configuration write without watchfrr.
+  │ File permissions and ownership may be incorrect, or write may fail.
+  │ 
+  │ Building Configuration...
+  │ Integrated configuration saved to /etc/frr/frr.conf
+  │ [OK]
+  │ leaf1# 
+  │ Running command: /usr/local/bin/sonic-cfggen -d --print-data > /etc/sonic/config_db.json
+
+02:58:31 INFO Executed command node=leaf2 command="bash /configs/leaf2.sh"
+  stdout=
+  │ bgpd: started
+  │ 
+  │ Hello, this is FRRouting (version 10.4.1).
+  │ Copyright 1996-2005 Kunihiro Ishiguro, et al.
+  │ 
+  │ leaf2# configure terminal
+  │ leaf2(config)# router bgp 65102
+  │ leaf2(config-router)#  bgp router-id 10.255.0.12
+  │ leaf2(config-router)#  no bgp ebgp-requires-policy
+  │ leaf2(config-router)#  neighbor 10.0.1.2 remote-as 65100
+  │ leaf2(config-router)#  neighbor 10.0.1.2 description spine1
+  │ leaf2(config-router)#  neighbor 10.0.2.2 remote-as 65100
+  │ leaf2(config-router)#  neighbor 10.0.2.2 description spine2
+  │ leaf2(config-router)#  address-family ipv4 unicast
+  │ leaf2(config-router-af)#   network 10.255.0.12/32
+  │ leaf2(config-router-af)#   network 10.10.3.0/24
+  │ leaf2(config-router-af)#   network 10.10.4.0/24
+  │ leaf2(config-router-af)#   maximum-paths 8
+  │ leaf2(config-router-af)#  exit-address-family
+  │ leaf2(config-router)# end
+  │ leaf2# write memory
+  │ Note: this version of vtysh never writes vtysh.conf
+  │ 
+  │ Warning: attempting direct configuration write without watchfrr.
+  │ File permissions and ownership may be incorrect, or write may fail.
+  │ 
+  │ Building Configuration...
+  │ Integrated configuration saved to /etc/frr/frr.conf
+  │ [OK]
+  │ leaf2# 
+  │ Running command: /usr/local/bin/sonic-cfggen -d --print-data > /etc/sonic/config_db.json
+
+02:58:31 INFO Adding host entries path=/etc/hosts
+02:58:31 INFO Adding SSH config for nodes path=/etc/ssh/ssh_config.d/clab-fabric.conf
+02:58:31 INFO containerlab version
+  🎉=
+  │ A newer containerlab version (0.83.0) is available!
+  │ Release notes: https://containerlab.dev/rn/0.83/
+  │ Run 'clab version upgrade' or see https://containerlab.dev/install/ for other installation options.
+[1m╭[0m[1m────────────────────[0m[1m┬[0m[1m─────────────────────────────────────────────────────────────────────────────────────────────────────────[0m[1m┬[0m[1m─────────[0m[1m┬[0m[1m───────────────────[0m[1m╮[0m
+[1m│[0m[1m        Name        [0m[1m│[0m[1m                                                Kind/Image                                               [0m[1m│[0m[1m  State  [0m[1m│[0m[1m   IPv4/6 Address  [0m[1m│[0m
+[1m├[0m[1m────────────────────[0m[1m┼[0m[1m─────────────────────────────────────────────────────────────────────────────────────────────────────────[0m[1m┼[0m[1m─────────[0m[1m┼[0m[1m───────────────────[0m[1m┤[0m
+│ clab-fabric-gpu1   │ linux                                                                                                   │ running │ 172.20.20.2       │
+│                    │ ghcr.io/hellt/network-multitool@sha256:a8d96c19e593e227d7b16d320a04256ba00434028f0adb9f7da206bf098c7140 │         │ 3fff:172:20:20::2 │
+├────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼───────────────────┤
+│ clab-fabric-gpu2   │ linux                                                                                                   │ running │ 172.20.20.3       │
+│                    │ ghcr.io/hellt/network-multitool@sha256:a8d96c19e593e227d7b16d320a04256ba00434028f0adb9f7da206bf098c7140 │         │ 3fff:172:20:20::3 │
+├────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼───────────────────┤
+│ clab-fabric-gpu3   │ linux                                                                                                   │ running │ 172.20.20.4       │
+│                    │ ghcr.io/hellt/network-multitool@sha256:a8d96c19e593e227d7b16d320a04256ba00434028f0adb9f7da206bf098c7140 │         │ 3fff:172:20:20::4 │
+├────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼───────────────────┤
+│ clab-fabric-gpu4   │ linux                                                                                                   │ running │ 172.20.20.5       │
+│                    │ ghcr.io/hellt/network-multitool@sha256:a8d96c19e593e227d7b16d320a04256ba00434028f0adb9f7da206bf098c7140 │         │ 3fff:172:20:20::5 │
+├────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼───────────────────┤
+│ clab-fabric-leaf1  │ sonic-vs                                                                                                │ running │ 172.20.20.6       │
+│                    │ docker-sonic-vs:202511                                                                                  │         │ 3fff:172:20:20::6 │
+├────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼───────────────────┤
+│ clab-fabric-leaf2  │ sonic-vs                                                                                                │ running │ 172.20.20.7       │
+│                    │ docker-sonic-vs:202511                                                                                  │         │ 3fff:172:20:20::7 │
+├────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼───────────────────┤
+│ clab-fabric-spine1 │ sonic-vs                                                                                                │ running │ 172.20.20.8       │
+│                    │ docker-sonic-vs:202511                                                                                  │         │ 3fff:172:20:20::8 │
+├────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼───────────────────┤
+│ clab-fabric-spine2 │ sonic-vs                                                                                                │ running │ 172.20.20.9       │
+│                    │ docker-sonic-vs:202511                                                                                  │         │ 3fff:172:20:20::9 │
+╰────────────────────┴─────────────────────────────────────────────────────────────────────────────────────────────────────────┴─────────┴───────────────────╯
