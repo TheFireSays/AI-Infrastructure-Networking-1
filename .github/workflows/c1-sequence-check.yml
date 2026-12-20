@@ -2,13 +2,18 @@
 # resumes (make save, stop every node, make restore), the way one student works
 # through the course. It's long (a few hours), so it runs overnight: 1 AM
 # Mountain Time (08:00 UTC), and only when main changed in the last day.
-# Start it by hand from the Actions tab at any time.
+# Start it by hand from the Actions tab at any time. It also runs on a pull
+# request that changes this check itself.
 name: c1-sequence-check
 
 on:
   workflow_dispatch:
   schedule:
     - cron: "0 8 * * *"
+  pull_request:
+    paths:
+      - ".github/workflows/c1-sequence-check.yml"
+      - "tests/run-c1-sequence.sh"
 
 permissions:
   contents: read
@@ -19,8 +24,8 @@ concurrency:
 
 jobs:
   sequence:
-    # Scheduled runs only where Actions are free (a public repository).
-    if: github.event_name != 'schedule' || !github.event.repository.private
+    # Automatic runs only where Actions are free (a public repository).
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-24.04
     timeout-minutes: 330
     steps:
