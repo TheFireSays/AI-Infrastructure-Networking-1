@@ -1,0 +1,18 @@
+## docker stats
+CONTAINER ID   NAME                 CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+686bfb557844   clab-fabric-leaf2    0.65%     144.4MiB / 15.33GiB   0.92%     8.2kB / 1.33kB    0B / 16.8MB       114
+ef710fc91ec4   clab-fabric-spine2   0.62%     144.4MiB / 15.33GiB   0.92%     8.44kB / 1.33kB   0B / 16.6MB       110
+269b4e030611   clab-fabric-gpu4     0.00%     916KiB / 15.33GiB     0.01%     9.26kB / 1.33kB   0B / 4.1kB        1
+93476af1fd6d   clab-fabric-gpu2     0.00%     936KiB / 15.33GiB     0.01%     9.5kB / 1.33kB    0B / 8.19kB       1
+98affeb1d1c9   clab-fabric-spine1   0.60%     145.5MiB / 15.33GiB   0.93%     10kB / 1.33kB     0B / 18.3MB       110
+9c5720c2ddb3   clab-fabric-gpu1     0.00%     1004KiB / 15.33GiB    0.01%     10.9kB / 1.33kB   16.4kB / 8.19kB   1
+d65d14b1cd6b   clab-fabric-gpu3     0.00%     932KiB / 15.33GiB     0.01%     10.3kB / 1.33kB   8.19kB / 8.19kB   1
+1c9610853d02   clab-fabric-leaf1    0.63%     148.5MiB / 15.33GiB   0.95%     11kB / 1.81kB     8.19kB / 25.3MB   114
+
+## free -m
+               total        used        free      shared  buff/cache   available
+Mem:           15701        2083       11679          48        2322       13617
+Swap:           3071           0        3071
+
+## nproc
+4
