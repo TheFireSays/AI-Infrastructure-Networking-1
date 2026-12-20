@@ -49,11 +49,18 @@ jobs:
         if: steps.changed.outputs.run == 'yes'
         run: |
           mkdir -p results
+          # The step's shell stops at the first failing command, so keep the
+          # exit code by hand; otherwise a failure ends the step before the
+          # summary and the failing step's log reach the job log.
+          rc=0
           LOGS="$PWD/results/steps" SUMMARY="$PWD/results/summary.md" \
-            bash tests/run-c1-sequence.sh > results/sequence.md 2>&1
-          rc=$?
-          cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
-          cat results/summary.md
+            bash tests/run-c1-sequence.sh > results/sequence.md 2>&1 || rc=$?
+          cat results/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+          cat results/summary.md || true
+          if [ "$rc" -ne 0 ]; then
+            echo "=====FULL TRANSCRIPT====="
+            cat results/sequence.md || true
+          fi
           exit $rc
 
       - uses: actions/upload-artifact@v4
