@@ -1,0 +1,11 @@
+Waiting for BGP (up to 300 seconds)...
+PASS  leaf1 has 2 BGP sessions up
+PASS  leaf2 has 2 BGP sessions up
+PASS  spine1 has 2 BGP sessions up
+PASS  spine2 has 2 BGP sessions up
+PASS  gpu1 reaches gpu2 (10.10.2.11)
+PASS  gpu1 reaches gpu3 (10.10.3.11)
+PASS  gpu1 reaches gpu4 (10.10.4.11)
+PASS  gpu2 reaches gpu3 (10.10.3.11)
+PASS  leaf1 has 2 equal-cost paths to gpu3's subnet (ECMP)
+All checks passed.

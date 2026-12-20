@@ -1,0 +1,4 @@
+from,to,MB,seconds,Mbit_per_s,retransmits
+gpu1,gpu2,50.0,1.88,215,0
+gpu2,gpu3,50.0,2.47,165,0
+gpu3,gpu4,50.0,1.87,215,0
