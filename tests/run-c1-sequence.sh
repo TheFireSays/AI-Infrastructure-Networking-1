@@ -22,7 +22,9 @@ step() { # description, command...
   local log="$logs/$(printf '%02d' "$n").md" start rc
   start=$(date +%s)
   say "## $n. $d" ""
-  timeout 3000 "$@" > "$log" 2>&1; rc=$?
+  # timeout starts programs, not this script's functions, so it runs each
+  # step through a child bash, which gets the functions exported below.
+  timeout 3000 bash -c '"$@"' step "$@" > "$log" 2>&1; rc=$?
   local mins=$(( ($(date +%s) - start + 59) / 60 ))
   tail -15 "$log" | sed 's/^/    /'
   say ""
@@ -46,6 +48,26 @@ stop_and_resume() {
   bash scripts/fabric-check.sh
 }
 
+# Lab 8A leaves gpu2 and gpu4 on the overlay, so after a stop the check is
+# that the overlay came back, jumbo frames included, not the routed fabric.
+stop_and_resume_overlay() {
+  make save || return 1
+  echo "Stopping every node, as a codespace stop does."
+  docker ps -q --filter name=clab-fabric- | xargs -r docker stop -t 5
+  make restore || return 1
+  local ok=no
+  for _ in $(seq 1 24); do
+    docker exec clab-fabric-gpu2 ping -c 2 -W 2 -M do -s 8972 192.168.100.14 >/dev/null 2>&1 && { ok=yes; break; }
+    sleep 5
+  done
+  if [ "$ok" = yes ]; then echo "PASS  gpu2 reaches gpu4 over the overlay with a 9000-byte packet"
+  else echo "FAIL  gpu2 cannot reach gpu4 over the overlay with a 9000-byte packet"; return 1; fi
+  if docker exec clab-fabric-gpu1 ping -c 3 -W 2 10.10.3.11 >/dev/null 2>&1; then echo "PASS  gpu1 reaches gpu3 on the routed fabric"
+  else echo "FAIL  gpu1 cannot reach gpu3 on the routed fabric"; return 1; fi
+}
+
+export -f course lab carry_on stop_and_resume stop_and_resume_overlay
+
 say "# Course 1 labs in order, with stops and resumes" ""
 step "Module 0 lab" course m00
 step "Module 1 lab" course m01
@@ -62,8 +84,8 @@ step "Fabric going into Lab 7A" carry_on
 step "Module 7, Lab 7A: MTU and PMTUD" lab lab02
 step "Fabric going into Lab 8A" carry_on
 step "Module 8, Lab 8A: VXLAN and EVPN" lab lab06
-step "Stop and resume after the overlay" stop_and_resume
-step "Fabric going into Lab 9A" carry_on
+step "Stop and resume after the overlay" stop_and_resume_overlay
+step "Start over before Lab 9A, as Lab 8A says (make reset)" bash -c 'make reset >/dev/null && bash scripts/fabric-check.sh'
 step "Module 9, Lab 9A: load balancing" lab lab07
 step "Fabric going into Lab 10A" carry_on
 step "Module 10, Lab 10A: incast" lab lab08

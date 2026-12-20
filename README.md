@@ -68,7 +68,7 @@ The [SONiC cheatsheet](docs/SONIC-CHEATSHEET.md) lists the commands you'll use m
 | `make reset` | Removes the fabric and builds it again, the fix for most problems |
 | `make reset-blank` | Removes the fabric and builds it again with empty switches |
 | `make save` | Saves every switch's configuration to `saved/`, before you stop the codespace |
-| `make restore` | Rebuilds the fabric from `saved/`, with your `make links` settings and hash setting: the fabric doesn't survive a codespace stop |
+| `make restore` | Rebuilds the fabric from `saved/`, with your `make links` settings, hash setting, VXLAN MTU and host addresses: the fabric doesn't survive a codespace stop |
 
 ## Traffic and troubleshooting commands
 
