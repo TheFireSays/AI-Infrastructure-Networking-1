@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Rebuilds the fabric from the configuration that make save stored in saved/.
 # Use it after the codespace stopped or after make down. It replaces whatever
-# fabric is running now. It puts back the switch configs, the ECMP hash setting
-# and the link speeds, loss, delays and queues set with make links.
+# fabric is running now. It puts back the switch configs, the ECMP hash setting,
+# the VXLAN device MTUs, the addresses added to the GPU hosts, and the link
+# speeds, loss, delays and queues set with make links.
 # Usage: make restore
 here="$(cd "$(dirname "$0")" && pwd)"
 source "$here/hosts.sh"
@@ -39,8 +40,30 @@ for sw in "${SWITCHES[@]}"; do
     docker exec "$c" sysctl -qw net.ipv4.fib_multipath_hash_policy="$(cat "$saved/$sw/hash-policy")" >/dev/null 2>&1 ||
       { echo "Couldn't set $sw's ECMP hash setting."; fail=1; }
   fi
+  if [ -s "$saved/$sw/vxlan-mtu" ]; then
+    # SONiC builds the VXLAN device from the loaded config a few seconds later.
+    while read -r dev mtu; do
+      [ -n "$dev" ] || continue
+      for _ in $(seq 1 30); do
+        docker exec "$c" ip link show dev "$dev" >/dev/null 2>&1 && break
+        sleep 2
+      done
+      docker exec "$c" ip link set dev "$dev" mtu "$mtu" >/dev/null 2>&1 ||
+        { echo "Couldn't set the MTU of $dev on $sw."; fail=1; }
+    done < "$saved/$sw/vxlan-mtu"
+  fi
   echo "Restored $sw"
 done
+if [ -s "$saved/host-addrs" ]; then
+  # Each host starts with its usual address; add back any a lab added.
+  while read -r h addr; do
+    [ -n "$h" ] || continue
+    docker exec "$LAB-$h" ip -o -4 addr show dev eth1 | grep -q " $addr " && continue
+    docker exec "$LAB-$h" ip addr add "$addr" dev eth1 >/dev/null 2>&1 ||
+      { echo "Couldn't add $addr back on $h."; fail=1; }
+  done < "$saved/host-addrs"
+  echo "Restored the host addresses"
+fi
 if [ -s "$saved/links" ]; then
   while read -r node ifc q; do
     [ -n "$node" ] || continue
