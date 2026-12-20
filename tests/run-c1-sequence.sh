@@ -22,7 +22,9 @@ step() { # description, command...
   local log="$logs/$(printf '%02d' "$n").md" start rc
   start=$(date +%s)
   say "## $n. $d" ""
-  timeout 3000 "$@" > "$log" 2>&1; rc=$?
+  # timeout starts programs, not this script's functions, so it runs each
+  # step through a child bash, which gets the functions exported below.
+  timeout 3000 bash -c '"$@"' step "$@" > "$log" 2>&1; rc=$?
   local mins=$(( ($(date +%s) - start + 59) / 60 ))
   tail -15 "$log" | sed 's/^/    /'
   say ""
@@ -45,6 +47,8 @@ stop_and_resume() {
   make restore || return 1
   bash scripts/fabric-check.sh
 }
+
+export -f course lab carry_on stop_and_resume
 
 say "# Course 1 labs in order, with stops and resumes" ""
 step "Module 0 lab" course m00
